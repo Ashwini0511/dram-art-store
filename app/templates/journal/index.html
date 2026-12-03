@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import icon with context %}
+{% block title %}The Journal · D.Ram{% endblock %}
+
+{% block content %}
+<section class="container page-hero journal-hero">
+  <span class="watermark" style="right:2rem;top:0" aria-hidden="true">डायरी</span>
+  <p class="script">notes from the studio &ndash;</p>
+  <h1 class="display">The <em>Journal</em></h1>
+  <p class="lead">Process, stories behind the paintings, and practical guides for living with art.</p>
+</section>
+
+{% if featured %}
+<section class="container">
+  <article class="featured-post">
+    <div class="featured-post__img"><img src="{{ art_url(featured, ratio='3x2') }}" alt="" loading="lazy"></div>
+    <div class="featured-post__copy">
+      <p class="meta"><span class="badge badge--terracotta">Featured</span> {{ featured.category }} &middot; {{ featured.read_minutes }} min read</p>
+      <h2 class="h-section">{{ featured.title }} <em>{{ featured.accent_word }}</em></h2>
+      <p class="muted">{{ featured.excerpt }}</p>
+      <div class="byline byline--dark"><img src="{{ ram_photo_url() }}" alt=""><span class="script script--navy script--lg">Ram Deshmukh</span><small>&middot; {{ featured.published_at.strftime('%d %b %Y') }}</small></div>
+      <a class="btn btn--navy" href="{{ url_for('journal.article', slug=featured.slug) }}">Read the story {{ icon('arrow') }}</a>
+    </div>
+  </article>
+</section>
+{% endif %}
+
+<section class="container section journal-notes">
+  <div class="section-head">
+    <h2 class="h-section">Latest <em>notes</em></h2>
+    <div class="chip-row" role="group" aria-label="Filter notes">
+      <a class="chip{% if not category %} is-active{% endif %}" href="{{ url_for('journal.index') }}">All</a>
+      {% for c in categories %}<a class="chip{% if category == c %} is-active{% endif %}" href="{{ url_for('journal.index', category=c) }}">{{ c }}</a>{% endfor %}
+    </div>
+  </div>
+  <div class="card-grid card-grid--3">
+    {% for post in posts %}
+    <article class="post-card" data-category="{{ post.category }}">
+      <a class="post-card__img" href="{{ url_for('journal.article', slug=post.slug) }}"><img src="{{ art_url(post, ratio='3x2') }}" alt="" loading="lazy"></a>
+      <p class="eyebrow eyebrow--gold">{{ post.category }} <span>&middot; {{ post.read_minutes }} min</span></p>
+      <h3><a href="{{ url_for('journal.article', slug=post.slug) }}">{{ post.title }}</a></h3>
+      <p class="muted">{{ post.excerpt }}</p>
+      <a class="text-link" href="{{ url_for('journal.article', slug=post.slug) }}">Read &rarr;</a>
+    </article>
+    {% endfor %}
+  </div>
+  {% if not posts %}<p class="muted">No notes in this category yet.</p>{% endif %}
+</section>
+
+<section class="container section--tight journal-letters">
+  <div class="banner banner--navy banner--newsletter">
+    <span class="watermark" style="left:1rem;bottom:-3rem;color:rgba(255,255,255,.05)" aria-hidden="true">पत्र</span>
+    <div class="banner__copy">
+      <p class="script script--gold">a letter, once a month</p>
+      <h2 class="banner__title">Studio <em>letters</em></h2>
+      <p class="banner__text">New paintings before anyone else, process notes and the occasional custom painting slot.</p>
+    </div>
+    <form class="pill-form pill-form--light" method="post" action="{{ link('main.newsletter') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="email" name="email" placeholder="you@example.com" required aria-label="Email address">
+      <button class="btn btn--gold" type="submit">Subscribe</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,18 @@
+# Web framework
+Flask==3.1.3
+Werkzeug>=3.1.6,<4
+Flask-SQLAlchemy==3.1.1
+Flask-Login==0.6.3
+Flask-WTF==1.2.1
+Flask-Migrate==4.0.7
+SQLAlchemy>=2.0,<2.1
+WTForms==3.2.1
+email-validator==2.2.0
+python-dotenv==1.2.2
+
+# MySQL (production). cryptography is needed by PyMySQL for MySQL 8's default login method.
+PyMySQL==1.1.1
+cryptography>=42
+
+# Razorpay payments
+razorpay==2.0.1

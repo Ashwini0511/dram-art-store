@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="robots" content="noindex">
+  <title>{% block title %}Admin{% endblock %} · D.Ram admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/flow.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body class="admin">
+  <aside class="admin-nav">
+    <a class="admin-nav__brand" href="{{ url_for('admin.dashboard') }}">D<i>.</i>Ram <small>admin</small></a>
+    {% set ep = request.endpoint %}
+    <nav>
+      <a href="{{ url_for('admin.dashboard') }}" class="{{ 'is-active' if ep == 'admin.dashboard' }}">Dashboard</a>
+      <a href="{{ url_for('admin.orders') }}" class="{{ 'is-active' if ep in ('admin.orders', 'admin.order_detail') }}">Orders</a>
+      <a href="{{ url_for('admin.commissions') }}" class="{{ 'is-active' if ep in ('admin.commissions', 'admin.commission_detail') }}">Custom paintings{% if commission_todo %}<b>{{ commission_todo }}</b>{% endif %}</a>
+      <a href="{{ url_for('admin.paintings') }}" class="{{ 'is-active' if ep in ('admin.paintings', 'admin.painting_new', 'admin.painting_edit') }}">Paintings</a>
+      <a href="{{ url_for('admin.categories') }}" class="{{ 'is-active' if ep == 'admin.categories' }}">Categories</a>
+      <a href="{{ url_for('admin.inventory') }}" class="{{ 'is-active' if ep == 'admin.inventory' }}">Inventory</a>
+      <a href="{{ url_for('admin.coupons') }}" class="{{ 'is-active' if ep == 'admin.coupons' }}">Coupons</a>
+      <a href="{{ url_for('admin.inquiries') }}" class="{{ 'is-active' if ep == 'admin.inquiries' }}">Inquiries{% if new_inquiries %}<b>{{ new_inquiries }}</b>{% endif %}</a>
+    </nav>
+    <div class="admin-nav__foot">
+      <a href="{{ url_for('main.home') }}">View site &rarr;</a>
+      <a href="{{ url_for('account.settings') }}">My account</a>
+      <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Log out</button></form>
+    </div>
+  </aside>
+  <main class="admin-main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}<div class="flash flash--{{ cat }}">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <script>
+    document.querySelectorAll('form[data-confirm]').forEach(function (f) {
+      f.addEventListener('submit', function (e) { if (!window.confirm(f.dataset.confirm)) { e.preventDefault(); } });
+    });
+  </script>
+</body>
+</html>

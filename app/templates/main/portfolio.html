@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import icon with context %}
+{% block title %}Portfolio · D.Ram{% endblock %}
+
+{% block content %}
+<section class="container page-hero page-hero--split portfolio-hero">
+  <span class="watermark" style="right:2rem;top:-1rem" aria-hidden="true">कलाकृती</span>
+  <div>
+    <p class="script">fifteen years of worlds &ndash;</p>
+    <h1 class="display">Port<em>folio</em></h1>
+    <p class="lead">Custom paintings, personal work and studio projects. Click any piece to see it larger.</p>
+  </div>
+  <div class="chip-row" role="group" aria-label="Filter work">
+    <a class="chip{% if not category %} is-active{% endif %}" href="{{ url_for('main.portfolio') }}">All work</a>
+    {% for c, label in [('Painting', 'Paintings'), ('Digital', 'Digital'), ('Sketch', 'Sketches'), ('Concept art', 'Concept art')] %}
+    <a class="chip{% if category == c %} is-active{% endif %}" href="{{ url_for('main.portfolio', category=c) }}">{{ label }}</a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="container masonry">
+  {% for col in columns %}
+  <div class="masonry__col">
+    {% for item in col %}
+    <figure class="work" data-category="{{ item.category }}">
+      <div class="work__img"><img src="{{ art_url(item) }}" alt="{{ item.title }} (placeholder)" loading="lazy"><span class="tag">{{ item.category }}</span></div>
+      <figcaption><strong>{{ item.title }}</strong><small>{{ item.caption }}</small></figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</section>
+{% if not has_items %}<p class="container muted">Nothing in this category yet.</p>{% endif %}
+
+<section class="container section portfolio-case">
+  <div class="banner banner--light banner--case">
+    <div class="banner__copy">
+      <p class="script">case study</p>
+      <h2 class="banner__title banner__title--dark">Sketch to <em>final</em></h2>
+      <p class="muted">[A family in Pune wanted their ghat evenings on canvas. Ram's notes on how the sketch, two revisions and four weeks of painting came together.]</p>
+      <a class="btn btn--terracotta" href="{{ link('custom.brief') }}">{{ icon('sparkle') }} Start yours</a>
+    </div>
+    <div class="banner__art banner__art--case">
+      <div class="polaroid polaroid--case-l"><img src="{{ art_url(None, mood='stone', label='Sketch') }}" alt="Sketch (placeholder)"></div>
+      <span class="case-arrow">{{ icon('arrow', 26) }}</span>
+      <div class="polaroid polaroid--case-r"><img src="{{ art_url(None, mood='teal', label='Final') }}" alt="Final (placeholder)"></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

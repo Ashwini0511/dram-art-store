@@ -1,0 +1,23 @@
+{% extends "admin/base.html" %}
+{% block title %}Inventory{% endblock %}
+{% block content %}
+<h1 class="admin-h1">Inventory &amp; availability</h1>
+<p class="muted">Originals are one-of-a-kind: stock 1 means available, 0 means sold. Made-to-order pieces don't use stock.</p>
+<table class="table">
+  <thead><tr><th></th><th>Painting</th><th>Type</th><th>Availability</th><th>Stock</th><th>Visible</th><th></th></tr></thead>
+  <tbody>
+  {% for p in items %}
+  <tr>
+    <td><img class="thumb-sm" src="{{ art_url(p, ratio='1x1') }}" alt="">
+      <form method="post" action="{{ url_for('admin.inventory_update', painting_id=p.id) }}" id="inv-{{ p.id }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"></form></td>
+    <td><a href="{{ url_for('admin.painting_edit', painting_id=p.id) }}">{{ p.title }}</a></td>
+    <td>{{ p.listing_type|replace('_', ' ') }}</td>
+    <td>{% if p.availability == 'sold' %}<span class="pill pill--cancelled">Sold</span>{% elif p.availability == 'made_to_order' %}<span class="pill pill--processing">Made to order</span>{% else %}<span class="pill pill--delivered">Available</span>{% endif %}</td>
+    <td><input form="inv-{{ p.id }}" class="num" type="number" name="stock" min="0" max="100000" value="{{ p.stock_quantity }}" aria-label="Stock for {{ p.title }}"></td>
+    <td><label class="check"><input form="inv-{{ p.id }}" type="checkbox" name="published" value="y"{% if p.is_published %} checked{% endif %}><span class="visually-hidden">Published</span></label></td>
+    <td><button form="inv-{{ p.id }}" class="btn btn--outline" type="submit">Save</button></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

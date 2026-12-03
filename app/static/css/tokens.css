@@ -1,0 +1,27 @@
+:root {
+  --cream: #F6F1E7;
+  --card: #FFFDF8;
+  --navy: #141A33;
+  --navy-2: #1F2C5C;
+  --gold: #C9973A;
+  --gold-soft: #E8C77A;
+  --terracotta: #B4532A;
+  --teal: #3F7771;
+  --purple: #6B3FA0;
+  --ink: #1B1B22;
+  --muted: #5B5A63;
+  --line: #E3DACB;
+  --text: #3E3D46;
+  --watermark: #F2EAD9;
+  --watermark-dark: #232638;
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "DM Sans", system-ui, sans-serif;
+  --font-script: "Caveat", cursive;
+
+  --radius-card: 24px;
+  --radius-pill: 999px;
+  --shadow-soft: 0 18px 40px -18px rgba(20, 26, 58, .28);
+  --container: 1200px;
+  --gutter: 24px;
+}

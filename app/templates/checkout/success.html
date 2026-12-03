@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import icon with context %}
+{% block title %}Order confirmed · D.Ram{% endblock %}
+
+{% block content %}
+<section class="container pay-page">
+  <p class="script">thank you</p>
+  <h1 class="display">Order <em>confirmed</em></h1>
+  <p class="lead">Order {{ order.order_number }} is paid. A receipt is on its way to {{ order.contact_email }}.</p>
+
+  <div class="summary-card summary-card--wide">
+    <ul class="mini-lines">
+      {% for i in order.items %}
+      <li><img src="{{ art_url(i.painting) if i.painting else art_url(None, mood='terracotta', label='Custom') }}" alt="">
+        <div><strong>{{ i.title }}</strong><small>{% if i.commission_id %}Token paid. Ram confirms price and dates within 48 hours.{% else %}Qty {{ i.quantity }}{% endif %}</small></div>
+        <b>{{ (i.unit_price * i.quantity)|inr }}</b></li>
+      {% endfor %}
+    </ul>
+    <div class="pay-now"><span>Paid</span><strong>{{ order.total_amount|inr }}</strong></div>
+    {% if order.delivery_method == 'courier' %}<p class="muted small">Shipping to: {{ order.shipping_address }}, {{ order.pin_code }}</p>{% else %}<p class="muted small">Pick up at the Pune studio.</p>{% endif %}
+    {% if order.order_status == 'needs_review' %}<p class="field__error">There was a problem confirming stock for this order. Ram will contact you shortly.</p>{% endif %}
+  </div>
+  <div class="btn-row">
+    <a class="btn btn--navy" href="{{ link('account.orders') }}">Track my orders {{ icon('arrow') }}</a>
+    <a class="btn btn--outline" href="{{ url_for('shop.index') }}">Keep browsing</a>
+  </div>
+</section>
+{% endblock %}

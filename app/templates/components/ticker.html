@@ -1,0 +1,7 @@
+<div class="ticker" aria-label="Announcements">
+  <div class="ticker__track">
+    {% for _ in range(2) %}{% for t in ticker_items %}
+      <span class="ticker__item">&#10022; {{ t }}</span>
+    {% endfor %}{% endfor %}
+  </div>
+</div>

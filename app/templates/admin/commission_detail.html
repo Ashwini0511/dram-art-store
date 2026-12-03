@@ -1,0 +1,67 @@
+{% extends "admin/base.html" %}
+{% block title %}Custom painting #{{ c.id }}{% endblock %}
+{% block content %}
+<div class="admin-head"><h1 class="admin-h1">{{ c.service.name }} for {{ c.user.name }}</h1><a class="text-link" href="{{ url_for('admin.commissions') }}">&larr; All custom paintings</a></div>
+{% if hint %}<p class="dev-banner"><strong>Next step:</strong> {{ hint }}</p>{% endif %}
+
+<div class="admin-cols">
+  <section class="panel">
+    <h2>Brief</h2>
+    <p>{{ c.idea }}</p>
+    <p class="muted small">{{ c.size or 'no size' }} &middot; {{ c.people or '—' }} people &middot; needed by {{ c.needed_by.strftime('%d %b %Y') if c.needed_by else '—' }}<br>
+      WhatsApp {{ c.whatsapp }} &middot; {{ c.user.email }}<br>
+      Estimated {{ c.estimated_total|inr if c.estimated_total else 'on request' }} &middot; token {{ c.token_amount|inr }} {{ 'paid' if c.token_paid else 'unpaid' }}
+      {% if c.token_order %}(<a href="{{ url_for('admin.order_detail', order_id=c.token_order.id) }}">{{ c.token_order.order_number }}</a>){% endif %}</p>
+    {% if c.images %}<div class="ref-thumbs">{% for im in c.images %}<a href="{{ url_for('custom.file', kind='reference', file_id=im.id) }}" target="_blank" rel="noopener"><img src="{{ url_for('custom.file', kind='reference', file_id=im.id) }}" alt="Reference photo"></a>{% endfor %}</div>{% endif %}
+
+    <h2>Progress</h2>
+    <p><span class="pill pill--processing">{{ c.stage|replace('_', ' ') }}</span>
+      {% if c.final_price %} confirmed price <strong>{{ c.final_price|inr }}</strong>{% endif %}
+      {% if balance is not none and c.stage in ('final',) %} &middot; balance {{ balance|inr }} {{ 'paid' if c.balance_paid else 'unpaid' }}{% endif %}
+      {% if c.balance_order %}(<a href="{{ url_for('admin.order_detail', order_id=c.balance_order.id) }}">{{ c.balance_order.order_number }}</a> &middot; {{ c.balance_order.order_status }}){% endif %}</p>
+
+    {% if c.stage == 'received' %}
+    <form method="post" action="{{ url_for('admin.commission_confirm', commission_id=c.id) }}" class="admin-form">
+      {{ confirm_form.hidden_tag() }}
+      <label class="field">Confirmed price (₹){{ confirm_form.price(step="0.01", min="1") }}</label>
+      <button class="btn btn--navy" type="submit">Confirm brief</button>
+    </form>
+    {% endif %}
+
+    {% if c.stage in ('brief_confirmed', 'sketch') and not (c.sketches and c.sketches[-1].status == 'pending') %}
+    <form method="post" action="{{ url_for('admin.commission_sketch', commission_id=c.id) }}" enctype="multipart/form-data" class="admin-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="field">Sketch image (JPG, PNG or WebP)<input type="file" name="sketch" accept="image/jpeg,image/png,image/webp" required></label>
+      <label class="field">Note to the customer<textarea name="note" rows="2" maxlength="500"></textarea></label>
+      <button class="btn btn--navy" type="submit">Send sketch v{{ (c.sketches[-1].version + 1) if c.sketches else 1 }}</button>
+    </form>
+    {% elif c.stage == 'sketch' %}<p class="muted">Waiting for the customer to approve or comment on sketch v{{ c.sketches[-1].version }}.</p>{% endif %}
+
+    {% if c.stage == 'painting' %}
+    <form method="post" action="{{ url_for('admin.commission_final', commission_id=c.id) }}" data-confirm="Mark the painting as finished? The customer will be asked to pay the balance.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn--navy" type="submit">Painting finished: request balance</button>
+    </form>
+    {% endif %}
+
+    {% if c.sketches %}
+    <h2>Sketches</h2>
+    {% for s in c.sketches|reverse %}
+    <div class="sketch-row"><img class="thumb-lg" src="{{ url_for('custom.file', kind='sketch', file_id=s.id) }}" alt="Sketch v{{ s.version }}">
+      <div><strong>v{{ s.version }}</strong> <span class="pill pill--{{ 'delivered' if s.status == 'approved' else 'processing' }}">{{ s.status|replace('_', ' ') }}</span><br><small class="muted">{{ s.note or '' }}</small></div></div>
+    {% endfor %}{% endif %}
+  </section>
+
+  <section class="panel" id="messages">
+    <h2>Messages</h2>
+    <div class="chat">
+      {% for m in c.messages %}<p class="bubble bubble--{{ 'customer' if m.sender == 'customer' else 'artist' }}">{{ m.body }}<br><small>{{ m.sender }} &middot; {{ (m.created_at|local).strftime('%d %b %H:%M') }}</small></p>{% else %}<p class="muted">No messages yet.</p>{% endfor %}
+    </div>
+    <form class="chat-form" method="post" action="{{ url_for('admin.commission_message', commission_id=c.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="text" name="body" placeholder="Reply as Ram…" maxlength="1000" required aria-label="Message">
+      <button class="send-btn" type="submit" aria-label="Send">&rarr;</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

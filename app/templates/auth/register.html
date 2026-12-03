@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import icon with context %}
+{% block title %}Create account · D.Ram{% endblock %}
+
+{% block content %}
+<section class="container auth">
+  <span class="watermark" style="right:0;top:0" aria-hidden="true">कला</span>
+  <div class="auth__card">
+    <p class="script">join D.Ram</p>
+    <h1 class="h-section">Create your <em>account</em></h1>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {% for name in ['name', 'email', 'phone', 'password', 'confirm'] %}
+      {% set field = form[name] %}
+      <label class="field">{{ field.label.text }}
+        {{ field(autocomplete={'name': 'name', 'email': 'email', 'phone': 'tel', 'password': 'new-password', 'confirm': 'new-password'}[name]) }}
+        {% for e in field.errors %}<small class="field__error">{{ e }}</small>{% endfor %}
+      </label>
+      {% endfor %}
+      <button class="btn btn--navy btn--block" type="submit">Create account {{ icon('arrow') }}</button>
+    </form>
+    <p class="muted auth__alt">Already have an account? <a class="text-link" href="{{ url_for('auth.login', next=next_url or None) }}">Log in</a></p>
+  </div>
+</section>
+{% endblock %}

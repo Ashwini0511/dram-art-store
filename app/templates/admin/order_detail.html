@@ -1,0 +1,40 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ order.order_number }}{% endblock %}
+{% block content %}
+<div class="admin-head"><h1 class="admin-h1">{{ order.order_number }}</h1><a class="text-link" href="{{ url_for('admin.orders') }}">&larr; All orders</a></div>
+<div class="admin-cols">
+  <section class="panel">
+    <h2>Items</h2>
+    <table class="table"><tbody>
+      {% for i in order.items %}
+      <tr><td>{{ i.title }}{% if i.commission_id %} <a class="text-link" href="{{ url_for('admin.commission_detail', commission_id=i.commission_id) }}">view</a>{% endif %}
+        <br><small class="muted">Qty {{ i.quantity }}{% if i.frame and i.frame != 'none' %} &middot; {{ i.frame }} frame{% endif %} &middot; {{ i.kind }}</small></td>
+        <td>{{ (i.unit_price * i.quantity)|inr }}</td></tr>
+      {% endfor %}
+      <tr><td class="muted">Shipping</td><td>{{ order.shipping|inr }}</td></tr>
+      {% if order.discount > 0 %}<tr><td class="muted">Discount</td><td>&minus;{{ order.discount|inr }}</td></tr>{% endif %}
+      <tr><td><strong>Total</strong> <small class="muted">(GST included {{ order.gst|inr }})</small></td><td><strong>{{ order.total_amount|inr }}</strong></td></tr>
+    </tbody></table>
+    <h2>Customer</h2>
+    <p>{{ order.user.name }}<br>{{ order.contact_email }} &middot; {{ order.contact_phone }}</p>
+    <p>{% if order.delivery_method == 'pickup' %}Pick up at the studio{% else %}{{ order.shipping_address }}, {{ order.pin_code }}{% endif %}{% if order.gift_wrap %}<br><strong>Gift wrap requested</strong>{% endif %}</p>
+    <h2>Payment</h2>
+    <p><span class="pill pill--{{ order.payment_status }}">{{ order.payment_status }}</span> via {{ order.payment_method or '—' }}<br>
+      <small class="muted">Reference: {{ order.payment_ref or '—' }}{% if order.gateway_order_id %} &middot; gateway order {{ order.gateway_order_id }}{% endif %}</small></p>
+    {% if order.order_status == 'needs_review' %}<p class="field__error">Paid, but stock was gone by the time the payment arrived. Refund the customer, then set this order to Cancelled.</p>{% endif %}
+  </section>
+  <section class="panel">
+    <h2>Fulfilment</h2>
+    {% if order.payment_status == 'paid' %}
+    <form method="post" class="admin-form" novalidate>
+      {{ form.hidden_tag() }}
+      <label class="field">Status{{ form.order_status() }}</label>
+      <label class="field">Tracking number{{ form.tracking_ref() }}</label>
+      <label class="field">Expected delivery{{ form.expected_delivery(type="date") }}{% for e in form.expected_delivery.errors %}<small class="field__error">{{ e }}</small>{% endfor %}</label>
+      <button class="btn btn--navy" type="submit">Update order</button>
+      <p class="muted small">Cancelling returns the paintings to stock. Refunds are issued from the Razorpay dashboard.</p>
+    </form>
+    {% else %}<p class="muted">This order is {{ order.payment_status }}, so it can't be fulfilled.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import icon, product_card with context %}
+{% block title %}Wishlist · D.Ram{% endblock %}
+
+{% block content %}
+<section class="container page-hero">
+  <p class="script">saved for later</p>
+  <h1 class="display">Your <em>wishlist</em></h1>
+</section>
+<section class="container">
+  {% if paintings %}
+  <div class="card-grid card-grid--4">
+    {% for p in paintings %}{{ product_card(p, 'shop') }}{% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>Nothing saved <em>yet</em></h3>
+    <p class="muted">Tap the heart on any painting to keep it here.</p>
+    <a class="btn btn--navy" href="{{ url_for('shop.index') }}">Browse the shop {{ icon('arrow') }}</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

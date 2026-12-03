@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · D.Ram{% endblock %}
+{% block content %}
+<section class="container page-hero page-hero--tight">
+  <p class="script">good to know</p>
+  <h1 class="display">{{ title }}</h1>
+</section>
+<section class="container prose">
+  {% for p in paragraphs %}<p>{{ p }}</p>{% endfor %}
+  <p><a class="btn btn--outline" href="{{ url_for('main.about') }}#contact">Ask Ram a question</a></p>
+</section>
+{% endblock %}

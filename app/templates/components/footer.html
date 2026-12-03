@@ -1,0 +1,33 @@
+<footer class="site-footer">
+  <div class="container site-footer__grid">
+    <div class="site-footer__brand">
+      <h2 class="site-footer__title">Let's make something <em>beautiful.</em></h2>
+      <p>New work, first look. No spam, ever.</p>
+      <form class="pill-form" method="post" action="{{ link('main.newsletter') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="email" name="email" placeholder="you@example.com" required aria-label="Email address">
+        <button class="btn btn--gold" type="submit">Join</button>
+      </form>
+      <p class="site-footer__copy">&copy; 2026 D.Ram &middot; Ram Deshmukh, Pune</p>
+    </div>
+    <div class="site-footer__col">
+      <h3>Shop</h3>
+      <a href="{{ link('shop.index', type='originals') }}">Originals</a>
+      <a href="{{ link('custom.brief') }}">Custom paintings</a>
+      <a href="{{ link('main.gift_cards') }}">Gift cards</a>
+    </div>
+    <div class="site-footer__col">
+      <h3>Help</h3>
+      <a href="{{ link('main.shipping') }}">Shipping &amp; returns</a>
+      <a href="{{ link('main.custom_terms') }}">Customisation terms</a>
+      <a href="{{ url_for('main.services') }}#faq">FAQ &middot; WhatsApp</a>
+    </div>
+    <div class="site-footer__col">
+      <h3>Follow</h3>
+      <a href="{{ config.INSTAGRAM_URL }}" rel="noopener">Instagram</a>
+      <a href="{{ config.LINKEDIN_URL }}" rel="noopener">LinkedIn</a>
+      <a href="{{ config.YOUTUBE_URL }}" rel="noopener">YouTube</a>
+    </div>
+  </div>
+  <span class="watermark watermark--footer" aria-hidden="true">कला</span>
+</footer>

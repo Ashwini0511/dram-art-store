@@ -1,0 +1,71 @@
+{# Reusable Jinja components: icons, product card, section heading, price #}
+
+{% macro icon(name, size=16) -%}
+<svg class="icon" viewBox="0 0 24 24" width="{{ size }}" height="{{ size }}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{%- if name == 'arrow' %}<path d="M5 12h14M13 6l6 6-6 6"/>
+{%- elif name == 'heart' %}<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.4A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>
+{%- elif name == 'sparkle' %}<path d="M10 3l1.8 5.2L17 10l-5.2 1.8L10 17l-1.8-5.2L3 10l5.2-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/>
+{%- elif name == 'check' %}<path d="m5 12.5 4.5 4.5L19 7.5"/>
+{%- elif name == 'star' %}<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"/>
+{%- elif name == 'play' %}<path d="M8 5.5v13l11-6.5z"/>
+{%- elif name == 'award' %}<circle cx="12" cy="9" r="5"/><path d="m9 13.5-1.5 7 4.5-2.5 4.5 2.5-1.5-7"/>
+{%- elif name == 'truck' %}<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/>
+{%- elif name == 'lock' %}<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>
+{%- elif name == 'gift' %}<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-5-1.5C8 9 12 9 12 9zm0 0c2-4 6-4 5-1.5C16 9 12 9 12 9z"/>
+{%- elif name == 'cube' %}<path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>
+{%- elif name == 'whatsapp' %}<path d="M4 20l1.2-4A8 8 0 1 1 8.2 19z"/>
+{%- elif name == 'camera' %}<rect x="4" y="7" width="16" height="12" rx="2.5"/><circle cx="12" cy="13" r="3"/><path d="M9 7l1.2-2h3.6L15 7"/>
+{%- elif name == 'calendar' %}<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 11h16M9 4v4M15 4v4"/>
+{%- elif name == 'mail' %}<path d="M4 5h16v11H9l-5 4z"/>
+{%- elif name == 'chat' %}<path d="M4 5h16v11H9l-5 4z"/>
+{%- elif name == 'quote' %}<path d="M9 8c-3 0-4 2-4 5v3h5v-5H7c0-1.5.8-2 2-2zm9 0c-3 0-4 2-4 5v3h5v-5h-3c0-1.5.8-2 2-2z" fill="currentColor" stroke="none"/>
+{%- elif name == 'plus' %}<path d="M12 5v14M5 12h14"/>
+{%- elif name == 'close' %}<path d="m6 6 12 12M18 6 6 18"/>
+{%- endif -%}
+</svg>
+{%- endmacro %}
+
+{% macro stars(n=5) -%}
+<span class="stars" aria-label="{{ n }} out of 5">{% for _ in range(n) %}{{ icon('star', 13) }}{% endfor %}</span>
+{%- endmacro %}
+
+{% macro section_head(number, script, title, accent, link_text=None, link_href='#', suffix='') -%}
+<div class="section-head">
+  <div>
+    <div class="section-head__top">
+      {% if number %}<span class="outline-num">{{ number }}</span>{% endif %}
+      <span class="script">{{ script }}</span>
+    </div>
+    <h2 class="h-section">{{ title }} <em>{{ accent }}</em>{% if suffix %} {{ suffix }}{% endif %}</h2>
+  </div>
+  {% if link_text %}<a class="section-head__link" href="{{ link_href }}">{{ link_text }}</a>{% endif %}
+</div>
+{%- endmacro %}
+
+{# Product card: used on Home, Shop and Product pages. variant: 'home' | 'shop' | 'related' #}
+{% macro product_card(p, variant='shop') -%}
+<article class="product-card product-card--{{ variant }}{% if p.availability == 'sold' %} is-sold{% endif %}">
+  <a class="product-card__media" href="{{ link('shop.detail', slug=p.slug) }}">
+    <img src="{{ art_url(p) }}" alt="{{ p.title }}" loading="lazy">
+    {% if p.availability == 'sold' %}<span class="badge badge--navy">Sold</span>
+    {% elif p.badge == 'New' %}<span class="badge badge--gold">New</span>
+    {% elif p.badge %}<span class="badge badge--terracotta">{{ p.badge }}</span>{% endif %}
+  </a>
+  {% if variant == 'shop' %}
+  <button class="heart-btn{% if p.id in wishlist_ids %} is-on{% endif %}" type="button" aria-label="Save {{ p.title }}" data-wishlist="{{ p.id }}" aria-pressed="{{ 'true' if p.id in wishlist_ids else 'false' }}">{{ icon('heart', 16) }}</button>
+  {% endif %}
+  <h3 class="product-card__title"><a href="{{ link('shop.detail', slug=p.slug) }}">{{ p.title }}</a></h3>
+  {% if variant != 'related' %}
+  <p class="product-card__meta">{{ p.medium }}{% if p.dimensions %} &middot; {{ p.dimensions }}{% endif %}</p>
+  {% endif %}
+  {% if p.availability == 'sold' %}
+    <a class="product-card__price product-card__price--link" href="{{ link('custom.brief') }}">Customise a similar painting</a>
+  {% else %}
+    <p class="product-card__price">{% if p.listing_type == 'made_to_order' %}From {% endif %}{{ p.price|inr }}</p>
+  {% endif %}
+</article>
+{%- endmacro %}
+
+{% macro art_tile(src, alt, cls='') -%}
+<div class="art {{ cls }}"><img src="{{ src }}" alt="{{ alt }}" loading="lazy"></div>
+{%- endmacro %}

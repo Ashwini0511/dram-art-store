@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import icon, product_card with context %}
+{% block title %}Shop art · D.Ram{% endblock %}
+
+{% block content %}
+<section class="container shop-head">
+  <span class="watermark" aria-hidden="true">चित्र</span>
+  <div>
+    <p class="script">the collection</p>
+    <h1 class="display">Shop <em>art</em></h1>
+  </div>
+  <div class="chip-row" role="group" aria-label="Type">
+    <a class="chip{% if not f.type %} is-active{% endif %}" href="{{ shop_url(type=None) }}">All</a>
+    <a class="chip{% if f.type == 'originals' %} is-active{% endif %}" href="{{ shop_url(type='originals') }}">Originals</a>
+    <a class="chip{% if f.type == 'made_to_order' %} is-active{% endif %}" href="{{ shop_url(type='made_to_order') }}">Made to order</a>
+    <a class="chip{% if f.type == 'digital' %} is-active{% endif %}" href="{{ shop_url(type='digital') }}">Digital</a>
+  </div>
+</section>
+
+<section class="container shop-layout">
+  <form class="filters" id="filter-form" method="get" action="{{ url_for('shop.index') }}" aria-label="Filters" data-autosubmit>
+    {% if f.type %}<input type="hidden" name="type" value="{{ f.type }}">{% endif %}
+    <label class="search-field">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input type="search" name="q" value="{{ f.q }}" placeholder="Search…" aria-label="Search paintings" data-debounce>
+    </label>
+    {% set active_count = f.size|length + f.medium|length + f.mood|length + f.subject|length + (1 if f.price_min is not none and f.price_min > bounds[0] or f.price_max is not none and f.price_max < bounds[1] else 0) %}
+    <button class="btn btn--outline filters-toggle" type="button" aria-expanded="false" aria-controls="filter-form" hidden>Filters{% if active_count %} ({{ active_count }}){% endif %}</button>
+
+    <div class="filters__group">
+      <h4>Price</h4>
+      {% set lo = bounds[0] %}{% set hi = bounds[1] %}
+      {% set cur_min = f.price_min|int if f.price_min is not none else lo %}
+      {% set cur_max = f.price_max|int if f.price_max is not none else hi %}
+      <div class="dual-range" data-min="{{ lo }}" data-max="{{ hi }}">
+        <div class="dual-range__track"><i></i></div>
+        <input type="range" name="price_min" min="{{ lo }}" max="{{ hi }}" step="500" value="{{ cur_min }}" aria-label="Minimum price">
+        <input type="range" name="price_max" min="{{ lo }}" max="{{ hi }}" step="500" value="{{ cur_max }}" aria-label="Maximum price">
+      </div>
+      <div class="range__labels"><span data-price-label="min">{{ cur_min|inr }}</span><span data-price-label="max">{{ cur_max|inr }}</span></div>
+    </div>
+
+    <div class="filters__group">
+      <h4>Size</h4>
+      <div class="chip-col">
+        {% for key, label in sizes.items() %}
+        <label class="chip chip--sm chip--check"><input type="checkbox" name="size" value="{{ key }}"{% if key in f.size %} checked{% endif %}><span>{{ label }}</span></label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="filters__group">
+      <h4>Medium</h4>
+      {% for m in mediums %}
+      <label class="check"><input type="checkbox" name="medium" value="{{ m }}"{% if m in f.medium %} checked{% endif %}><span>{{ m }}</span></label>
+      {% endfor %}
+    </div>
+
+    <div class="filters__group">
+      <h4>Colour mood</h4>
+      <div class="swatches">
+        {% set swatch = {'navy': 'var(--navy-2)', 'gold': 'var(--gold)', 'terracotta': 'var(--terracotta)', 'teal': 'var(--teal)', 'purple': 'var(--purple)'} %}
+        {% for m in moods %}
+        <label class="swatch-check" title="{{ m|capitalize }}"><input type="checkbox" name="mood" value="{{ m }}"{% if m in f.mood %} checked{% endif %}><span class="swatch" style="background:{{ swatch[m] }}"></span><span class="visually-hidden">{{ m }}</span></label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="filters__group">
+      <h4>Subject</h4>
+      <div class="chip-wrap">
+        {% for s in subjects %}<label class="chip chip--sm chip--check"><input type="checkbox" name="subject" value="{{ s }}"{% if s in f.subject %} checked{% endif %}><span>{{ s }}</span></label>{% endfor %}
+      </div>
+    </div>
+
+    <noscript><button class="btn btn--navy btn--block" type="submit">Apply filters</button></noscript>
+    {% if has_filters %}<a class="text-link filters__clear" href="{{ url_for('shop.index') }}">Clear all filters</a>{% endif %}
+  </form>
+
+  <div class="shop-main">
+    <div class="shop-toolbar">
+      <span class="muted">{{ total }} piece{{ '' if total == 1 else 's' }}</span>
+      <label class="sort">Sort
+        <select name="sort" form="filter-form" aria-label="Sort" onchange="this.form.submit()">
+          {% for key, label in sorts.items() %}<option value="{{ key }}"{% if f.sort == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select></label>
+    </div>
+
+    {% if paintings %}
+    <div class="card-grid card-grid--3">
+      {% for p in paintings %}{{ product_card(p, 'shop') }}{% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <h3>No paintings match <em>those filters</em></h3>
+      <p class="muted">Try removing a filter, or ask Ram to paint exactly what you have in mind.</p>
+      <a class="btn btn--outline" href="{{ url_for('shop.index') }}">Clear filters</a>
+    </div>
+    {% endif %}
+
+    {% if pagination.pages > 1 %}
+    <nav class="pager" aria-label="Pages">
+      {% if pagination.has_prev %}<a class="chip" href="{{ shop_url(page=pagination.prev_num) }}" rel="prev">&larr; Prev</a>{% endif %}
+      {% for n in pagination.iter_pages() %}
+        {% if n %}<a class="chip{% if n == pagination.page %} is-active{% endif %}" href="{{ shop_url(page=n) }}">{{ n }}</a>{% else %}<span>…</span>{% endif %}
+      {% endfor %}
+      {% if pagination.has_next %}<a class="chip" href="{{ shop_url(page=pagination.next_num) }}" rel="next">Next &rarr;</a>{% endif %}
+    </nav>
+    {% endif %}
+
+    <aside class="cant-find">
+      {{ icon('sparkle', 26) }}
+      <div><h3>Can't find <em>the one?</em></h3><p>Ram will paint it: your subject, your size, your colours.</p></div>
+      <a class="btn btn--terracotta" href="{{ link('custom.brief') }}">Customise a painting {{ icon('arrow') }}</a>
+    </aside>
+  </div>
+</section>
+{% endblock %}

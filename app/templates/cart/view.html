@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import icon with context %}
+{% block title %}Your bag · D.Ram{% endblock %}
+
+{% block content %}
+<section class="container page-hero page-hero--tight">
+  <p class="script">ready when you are</p>
+  <h1 class="display">Your <em>bag</em></h1>
+</section>
+
+<section class="container cart">
+  {% if lines %}
+  <div class="cart__lines">
+    {% for l in lines %}
+    <article class="cart-line{% if l.issue %} has-issue{% endif %}">
+      <img src="{{ art_url(l.painting) if l.kind == 'painting' else art_url(None, mood='terracotta', label='Custom painting') }}" alt="">
+      <div class="cart-line__info">
+        <h3>{{ l.title }}</h3>
+        <p class="muted">{{ l.subtitle }}</p>
+        {% if l.issue %}<p class="field__error">{{ l.issue }}</p>{% endif %}
+        {% if l.kind == 'painting' and l.painting.listing_type == 'digital' %}
+        <form class="qty" method="post" action="{{ url_for('cart.update') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="key" value="{{ l.key }}">
+          <label class="visually-hidden" for="qty-{{ loop.index }}">Quantity</label>
+          <input id="qty-{{ loop.index }}" type="number" name="qty" value="{{ l.qty }}" min="1" max="10">
+          <button class="text-link" type="submit">Update</button>
+        </form>
+        {% endif %}
+      </div>
+      <div class="cart-line__price">
+        <strong>{{ l.total|inr }}</strong>
+        {% if l.kind == 'commission' %}<small class="muted">token</small>{% endif %}
+        <form method="post" action="{{ url_for('cart.remove') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="key" value="{{ l.key }}">
+          <button class="text-link text-link--muted" type="submit">Remove</button>
+        </form>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+
+  <aside class="summary-card">
+    <h2>Summary</h2>
+    <form class="coupon" method="post" action="{{ url_for('cart.coupon') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ url_for('cart.view') }}">
+      <input type="text" name="code" placeholder="Coupon or gift card" aria-label="Coupon code" value="{{ totals.coupon_code }}">
+      <button class="btn btn--outline" type="submit">Apply</button>
+    </form>
+    {% if totals.coupon_code %}
+    <form method="post" action="{{ url_for('cart.coupon') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="remove" value="1"><button class="text-link text-link--muted" type="submit">Remove coupon {{ totals.coupon_code }}</button></form>
+    {% endif %}
+    <dl class="totals">
+      <div><dt>Items</dt><dd>{{ totals.items_subtotal|inr }}</dd></div>
+      {% if totals.discount > 0 %}<div><dt>Discount</dt><dd>&minus;{{ totals.discount|inr }}</dd></div>{% endif %}
+      <div class="muted"><dt>Shipping</dt><dd>{{ 'calculated at checkout' if totals.needs_shipping else '—' }}</dd></div>
+      <div class="muted"><dt>GST included</dt><dd>{{ totals.gst_included|inr }}</dd></div>
+    </dl>
+    {% if totals.balance_due > 0 or totals.balance_unknown %}
+    <p class="muted small">Custom painting balance {{ totals.balance_due|inr if not totals.balance_unknown else 'confirmed by Ram' }} is due after you approve the painting.</p>
+    {% endif %}
+    {% if blocked %}
+      <p class="field__error">Remove the unavailable items above to continue.</p>
+      <button class="btn btn--navy btn--block" type="button" disabled>Checkout</button>
+    {% else %}
+      <a class="btn btn--navy btn--block" href="{{ url_for('checkout.index') }}">Checkout {{ icon('arrow') }}</a>
+    {% endif %}
+  </aside>
+  {% else %}
+  <div class="empty-state cart__empty">
+    <h3>Your bag is <em>empty</em></h3>
+    <p class="muted">Find a painting you love, or ask Ram to paint one for you.</p>
+    <div class="btn-row" style="justify-content:center">
+      <a class="btn btn--navy" href="{{ url_for('shop.index') }}">Shop art {{ icon('arrow') }}</a>
+      <a class="btn btn--terracotta" href="{{ url_for('custom.brief') }}">{{ icon('sparkle') }} Customise a painting</a>
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

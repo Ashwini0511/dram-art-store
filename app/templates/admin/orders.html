@@ -1,0 +1,28 @@
+{% extends "admin/base.html" %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<h1 class="admin-h1">Orders</h1>
+<div class="chip-row" style="margin-bottom:20px">
+  {% for k, l in [('paid', 'Paid'), ('pending', 'Awaiting payment'), ('failed', 'Failed / cancelled'), ('all', 'All')] %}
+  <a class="chip{% if status == k %} is-active{% endif %}" href="{{ url_for('admin.orders', status=k) }}">{{ l }}</a>{% endfor %}
+</div>
+<table class="table">
+  <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Total</th><th>Payment</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for o in pagination.items %}
+  <tr>
+    <td><a href="{{ url_for('admin.order_detail', order_id=o.id) }}"><strong>{{ o.order_number }}</strong></a>
+      <br><small class="muted">{% for i in o.items %}{{ i.title }}{% if not loop.last %}, {% endif %}{% endfor %}</small></td>
+    <td>{{ o.user.name }}<br><small class="muted">{{ o.contact_email }}</small></td>
+    <td>{{ (o.created_at|local).strftime('%d %b %Y') }}</td>
+    <td>{{ o.total_amount|inr }}</td>
+    <td><span class="pill pill--{{ o.payment_status }}">{{ o.payment_status }}</span></td>
+    <td><span class="pill pill--{{ o.order_status }}">{{ o.order_status|replace('_', ' ') }}</span></td>
+  </tr>
+  {% else %}<tr><td colspan="6" class="muted">No orders here.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% if pagination.pages > 1 %}
+<nav class="pager">{% for n in pagination.iter_pages() %}{% if n %}<a class="chip{% if n == pagination.page %} is-active{% endif %}" href="{{ url_for('admin.orders', page=n, status=status) }}">{{ n }}</a>{% else %}<span>…</span>{% endif %}{% endfor %}</nav>
+{% endif %}
+{% endblock %}

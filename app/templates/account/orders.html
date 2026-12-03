@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import icon with context %}
+{% block title %}My orders · D.Ram{% endblock %}
+
+{% macro progress(steps) %}
+<ol class="progress" aria-label="Progress">
+  {% for s in steps %}<li class="progress__step is-{{ s.state }}"><i></i><span>{{ s.label }}</span></li>{% endfor %}
+</ol>
+{% endmacro %}
+
+{% block content %}
+<section class="container orders">
+  <aside class="orders__side">
+    <h1 class="h-section">My <em>orders</em></h1>
+    <nav class="order-list" aria-label="Your orders">
+      {% for e in entries %}
+      {% set is_active = active and active[0] == e.kind and active[1] == e.key %}
+      <a class="order-chip{% if is_active %} is-active{% endif %}"
+         href="{{ url_for('account.commission', commission_id=e.key|int) if e.kind == 'c' else url_for('account.order', order_number=e.key) }}">
+        <img src="{{ art_url(None, mood='terracotta', label='Custom', ratio='1x1') if e.kind == 'c' else art_url(e.painting, ratio='1x1') }}" alt="">
+        <span><strong>#{{ e.number }} &middot; {{ e.title }}</strong>
+          <small class="{% if e.turn %}is-turn{% endif %}">{{ e.status }}</small></span>
+      </a>
+      {% endfor %}
+    </nav>
+    <div class="orders__links">
+      <a href="{{ url_for('shop.wishlist_page') }}">Wishlist</a>
+      <a href="{{ url_for('account.settings') }}">Account settings</a>
+      <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Log out</button></form>
+    </div>
+  </aside>
+
+  <div class="orders__main">
+  {% if not active %}
+    <div class="empty-state">
+      <h3>No orders <em>yet</em></h3>
+      <p class="muted">When you buy a painting or book a custom one, it shows up here.</p>
+      <div class="btn-row" style="justify-content:center">
+        <a class="btn btn--navy" href="{{ url_for('shop.index') }}">Shop art {{ icon('arrow') }}</a>
+        <a class="btn btn--terracotta" href="{{ url_for('custom.brief') }}">{{ icon('sparkle') }} Customise a painting</a>
+      </div>
+    </div>
+
+  {% elif active[0] == 'c' %}
+    <p class="order-meta">#{{ c.token_order.order_number if c.token_order else 'C' ~ c.id }} &middot; {{ c.service.name }}{% if c.size and c.size != 'custom' %} {{ c.size|replace('x', '×') }} in{% elif c.size == 'custom' %} custom size{% endif %}{% if c.needed_by %} &middot; needed by {{ c.needed_by.strftime('%d %b %Y') }}{% endif %}{% if c.final_price %} &middot; price {{ c.final_price|inr }}{% elif c.estimated_total %} &middot; est. {{ c.estimated_total|inr }}{% endif %} &middot; token paid</p>
+    <p class="script">{{ script }}</p>
+    <h2 class="display display--md">{{ title }}</h2>
+    {{ progress(steps) }}
+
+    <div class="sketch-card">
+      {% if sketch %}
+      <div class="sketch-card__img"><img src="{{ url_for('custom.file', kind='sketch', file_id=sketch.id) }}" alt="Sketch v{{ sketch.version }}"><span class="tag tag--dark">SKETCH v{{ sketch.version }}</span></div>
+      {% else %}
+      <div class="sketch-card__img sketch-card__img--empty"><p class="muted">{{ icon('sparkle', 22) }}<br>Your sketch will appear here.</p></div>
+      {% endif %}
+      <div class="sketch-card__side">
+        {% if sketch %}
+        <div class="quote-row"><span class="avatar">R</span>
+          <p class="quote-row__text">&ldquo;{{ sketch.note or 'Here is the first sketch. Tell me what you feel.' }}&rdquo;</p></div>
+        {% endif %}
+
+        {% if balance_owed %}
+          <p class="muted small">Your painting is finished. Pay the balance and Ram will ship it, insured.</p>
+          <a class="btn btn--terracotta btn--block" href="{{ url_for('account.pay_balance', commission_id=c.id) }}">Pay balance {{ balance|inr }} {{ icon('arrow') }}</a>
+        {% elif sketch and sketch.status == 'pending' and c.stage == 'sketch' %}
+          <p class="muted small">{{ revisions_left }} sketch revision{{ '' if revisions_left == 1 else 's' }} left &middot; reply within 3 days to keep the date</p>
+          <form method="post" action="{{ url_for('account.approve', commission_id=c.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn--terracotta btn--block" type="submit">{{ icon('check') }} Approve sketch</button>
+          </form>
+          {% if revisions_left > 0 %}
+          <details class="change-box">
+            <summary class="btn btn--outline btn--block">Request a change</summary>
+            <form method="post" action="{{ url_for('account.change', commission_id=c.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <label class="field">What should change?<textarea name="note" rows="3" maxlength="1000" required></textarea></label>
+              <button class="btn btn--navy" type="submit">Send to Ram</button>
+            </form>
+          </details>
+          {% else %}<p class="muted small">All included revisions are used. Message Ram below if you still want a change.</p>{% endif %}
+        {% elif sketch and sketch.status == 'changes_requested' %}
+          <p class="muted small">You asked for a change. Ram is working on a revised sketch.</p>
+        {% elif c.stage == 'painting' %}
+          <p class="muted small">You approved the sketch. Ram is painting; progress photos will arrive in the messages.</p>
+        {% elif c.stage == 'final' and c.balance_paid %}
+          <p class="muted small">Balance paid, thank you.
+            {% if c.balance_order and c.balance_order.tracking_ref %}Tracking: {{ c.balance_order.tracking_ref }}.{% endif %}
+            {% if c.balance_order and c.balance_order.expected_delivery %}Arrives around {{ c.balance_order.expected_delivery.strftime('%d %b') }}.{% endif %}</p>
+        {% elif c.stage in ('received', 'brief_confirmed') %}
+          <p class="muted small">Ram confirms price and dates within 48 hours of your token.{% if c.final_price %} Confirmed price: {{ c.final_price|inr }}.{% endif %}</p>
+        {% endif %}
+        <div class="brief-mini">
+          <h4>Your brief</h4>
+          <p>{{ c.idea }}</p>
+          {% if c.images %}<div class="ref-thumbs ref-thumbs--sm">{% for im in c.images %}<img src="{{ url_for('custom.file', kind='reference', file_id=im.id) }}" alt="Reference photo">{% endfor %}</div>{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-card" id="messages">
+      <h3>{{ icon('chat', 16) }} Messages with Ram</h3>
+      <div class="chat">
+        {% for m in c.messages %}
+        <p class="bubble bubble--{{ m.sender }}">{{ m.body }}</p>
+        {% else %}<p class="muted small">No messages yet. Say hello!</p>{% endfor %}
+      </div>
+      <form class="chat-form" method="post" action="{{ url_for('account.message', commission_id=c.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" name="body" placeholder="Write to Ram…" maxlength="1000" required aria-label="Message">
+        <button class="send-btn" type="submit" aria-label="Send">{{ icon('arrow', 18) }}</button>
+      </form>
+    </div>
+
+
+  {% else %}
+    <p class="order-meta">#{{ o.order_number }} &middot; placed {{ (o.created_at|local).strftime('%d %b %Y') }} &middot; paid {{ o.total_amount|inr }}</p>
+    <p class="script">{{ 'on its way –' if o.order_status == 'shipped' else 'your order –' }}</p>
+    <h2 class="display display--md">{{ {'placed': 'Order placed', 'processing': 'Being prepared', 'shipped': 'Shipped', 'delivered': 'Delivered', 'cancelled': 'Cancelled', 'needs_review': 'Being checked'}.get(o.order_status, o.order_status|capitalize) }}</h2>
+    {% if o.order_status != 'cancelled' %}{{ progress(steps) }}{% endif %}
+    <div class="chat-card">
+      <ul class="mini-lines">
+        {% for i in o.items %}
+        <li><img src="{{ art_url(i.painting, ratio='1x1') if i.painting else art_url(None, mood='terracotta', label='Custom', ratio='1x1') }}" alt="">
+          <div><strong>{{ i.title }}</strong><small>Qty {{ i.quantity }}{% if i.frame and i.frame != 'none' %} &middot; {{ i.frame }} frame{% endif %}</small></div>
+          <b>{{ (i.unit_price * i.quantity)|inr }}</b></li>
+        {% endfor %}
+      </ul>
+      <dl class="totals">
+        <div><dt>Shipping</dt><dd>{{ o.shipping|inr if o.shipping > 0 else 'Free' }}</dd></div>
+        <div class="muted"><dt>GST included</dt><dd>{{ o.gst|inr }}</dd></div>
+        <div><dt><strong>Paid</strong></dt><dd><strong>{{ o.total_amount|inr }}</strong></dd></div>
+      </dl>
+      {% if o.delivery_method == 'courier' %}<p class="muted small">Shipping to {{ o.shipping_address }}, {{ o.pin_code }}</p>{% else %}<p class="muted small">Pick up at the Pune studio.</p>{% endif %}
+      {% if o.tracking_ref %}<p class="small">Tracking number: <strong>{{ o.tracking_ref }}</strong></p>{% endif %}
+      {% if o.expected_delivery %}<p class="small">Expected delivery: <strong>{{ o.expected_delivery.strftime('%d %b %Y') }}</strong></p>{% endif %}
+      {% if o.order_status == 'needs_review' %}<p class="field__error">There was a problem confirming stock. Ram will contact you shortly.</p>{% endif %}
+    </div>
+  {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "admin/base.html" %}
+{% block title %}Inquiries{% endblock %}
+{% block content %}
+<h1 class="admin-h1">Inquiries</h1>
+{% for r in rows %}
+<article class="panel inquiry{% if r.handled %} is-handled{% endif %}">
+  <div class="admin-head">
+    <div><strong>{{ r.name }}</strong> &middot; {{ r.email or r.phone }}{% if r.subject %} &middot; {{ r.subject }}{% endif %}<br><small class="muted">{{ (r.created_at|local).strftime('%d %b %Y, %H:%M') }}</small></div>
+    <form method="post" action="{{ url_for('admin.inquiry_toggle', inquiry_id=r.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn--outline" type="submit">{{ 'Reopen' if r.handled else 'Mark handled' }}</button></form>
+  </div>
+  <p>{{ r.message }}</p>
+</article>
+{% else %}<p class="muted">No inquiries yet.</p>{% endfor %}
+{% endblock %}

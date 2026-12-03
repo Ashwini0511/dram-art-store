@@ -1,0 +1,27 @@
+{% extends "admin/base.html" %}
+{% block title %}Coupons{% endblock %}
+{% block content %}
+<h1 class="admin-h1">Coupons &amp; gift cards</h1>
+<p class="muted">Customers type the code at checkout. Percent coupons apply to paintings only, never to the custom-painting token. For a gift card, create a flat coupon for its value.</p>
+<form class="panel admin-form" method="post" novalidate>
+  {{ form.hidden_tag() }}
+  <h2>New code</h2>
+  <div class="admin-form__grid">
+    <label class="field">Code{{ form.code(placeholder="DIWALI10") }}{% for e in form.code.errors %}<small class="field__error">{{ e }}</small>{% endfor %}</label>
+    <label class="field">Type{{ form.kind() }}</label>
+    <label class="field">Value{{ form.value(step="0.01", min="0") }}{% for e in form.value.errors %}<small class="field__error">{{ e }}</small>{% endfor %}</label>
+  </div>
+  <button class="btn btn--navy" type="submit">Create coupon</button>
+</form>
+<table class="table">
+  <thead><tr><th>Code</th><th>Discount</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for c in rows %}
+  <tr><td><strong>{{ c.code }}</strong></td>
+    <td>{% if c.kind == 'percent' %}{{ c.value|int if c.value == c.value|int else c.value }}% off{% else %}{{ c.value|inr }} off{% endif %}</td>
+    <td><span class="pill pill--{{ 'delivered' if c.active else 'cancelled' }}">{{ 'Active' if c.active else 'Off' }}</span></td>
+    <td><form method="post" action="{{ url_for('admin.coupon_toggle', coupon_id=c.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn--outline" type="submit">{{ 'Turn off' if c.active else 'Turn on' }}</button></form></td></tr>
+  {% else %}<tr><td colspan="4" class="muted">No coupons yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

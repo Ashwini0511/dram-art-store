@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import icon with context %}
+{% block title %}Pay · {{ order.order_number }} · D.Ram{% endblock %}
+
+{% block content %}
+<section class="container pay-page">
+  <p class="script">last step</p>
+  <h1 class="display">Pay <em>{{ order.total_amount|inr }}</em></h1>
+  <p class="muted">Order {{ order.order_number }} &middot; {{ order.items|length }} item{{ '' if order.items|length == 1 else 's' }} reserved for you while you pay.</p>
+
+  {% if mode == 'razorpay' %}
+  <div id="pay-root" class="pay-box"
+       data-key="{{ razorpay_key }}" data-order-id="{{ order.gateway_order_id }}" data-amount="{{ amount_paise }}"
+       data-order-number="{{ order.order_number }}" data-name="{{ current_user.name }}"
+       data-email="{{ order.contact_email }}" data-phone="{{ order.contact_phone }}"
+       data-verify-url="{{ url_for('checkout.verify') }}">
+    <button class="btn btn--navy btn--lg" id="pay-btn" type="button">{{ icon('lock', 16) }} Pay securely with Razorpay</button>
+    <p class="field__error" id="pay-error" hidden></p>
+    <p class="muted small">Your payment is confirmed only after our server verifies it with Razorpay.</p>
+  </div>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script src="{{ url_for('static', filename='js/pay.js') }}" defer></script>
+  {% elif mock %}
+  <div class="pay-box pay-box--dev">
+    <p class="dev-banner"><strong>DEVELOPMENT ONLY.</strong> This is a mock payment. No money moves and nothing is charged. It is disabled in production.</p>
+    <div class="btn-row">
+      <form method="post" action="{{ url_for('checkout.mock', order_number=order.order_number, outcome='success') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn--navy" type="submit">Simulate successful payment</button></form>
+      <form method="post" action="{{ url_for('checkout.mock', order_number=order.order_number, outcome='failure') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn--outline" type="submit">Simulate failed payment</button></form>
+    </div>
+  </div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('checkout.cancel', order_number=order.order_number) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="text-link text-link--muted" type="submit">Cancel and go back to my bag</button>
+  </form>
+</section>
+{% endblock %}

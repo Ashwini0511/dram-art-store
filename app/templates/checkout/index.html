@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import icon with context %}
+{% block title %}Checkout · D.Ram{% endblock %}
+
+{% macro err(field) %}{% for e in field.errors %}<small class="field__error">{{ e }}</small>{% endfor %}{% endmacro %}
+
+{% block content %}
+<section class="container page-hero page-hero--tight">
+  <p class="script">almost yours</p>
+  <h1 class="display">Check<em>out</em></h1>
+</section>
+
+<section class="container checkout">
+  <form class="checkout__steps" id="checkout-form" method="post" novalidate
+        data-totals-url="{{ url_for('checkout.totals') }}">
+    {{ form.hidden_tag() }}
+
+    <div class="step-card">
+      <div class="step-card__head"><h2><span class="outline-num outline-num--sm">1</span> Contact</h2>
+        <span class="muted small">Signed in as {{ current_user.name }}</span></div>
+      <div class="two-col">
+        <label class="field">Email (updates + digital files){{ form.email(autocomplete="email", placeholder="you@example.com") }}{{ err(form.email) }}</label>
+        <label class="field">Mobile{{ form.phone(autocomplete="tel", placeholder="+91") }}{{ err(form.phone) }}</label>
+      </div>
+      <label class="check"><input type="checkbox" name="whatsapp_updates" value="y"{% if form.whatsapp_updates.data %} checked{% endif %}><span>Send order updates on WhatsApp</span></label>
+    </div>
+
+    <div class="step-card">
+      <div class="step-card__head"><h2><span class="outline-num outline-num--sm">2</span> Delivery</h2></div>
+      <div class="two-col two-col--address">
+        <label class="field">Address{{ form.address(rows=2, placeholder="[Flat, street], area") }}{{ err(form.address) }}</label>
+        <label class="field">PIN code{{ form.pin_code(inputmode="numeric", maxlength=6, placeholder="411057", autocomplete="postal-code") }}{{ err(form.pin_code) }}</label>
+      </div>
+      <p class="muted small delivery-hint">City and state are taken from your PIN code.</p>
+      <div class="radio-cards">
+        <label class="radio-card"><input type="radio" name="delivery_method" value="courier"{% if form.delivery_method.data != 'pickup' %} checked{% endif %}>
+          <span class="radio-card__body"><i></i>Insured courier &middot; 5–9 days<strong data-total-text="shipping">{{ totals.shipping|inr if totals.shipping > 0 else 'Free' }}</strong></span></label>
+        <label class="radio-card"><input type="radio" name="delivery_method" value="pickup"{% if form.delivery_method.data == 'pickup' %} checked{% endif %}>
+          <span class="radio-card__body"><i></i>Pick up at Pune studio<strong>Free</strong></span></label>
+      </div>
+      {% if totals.needs_shipping %}
+      <label class="check"><input type="checkbox" name="gift_wrap" value="y"{% if form.gift_wrap.data %} checked{% endif %}>
+        <span>{{ icon('gift', 15) }} Gift wrap + handwritten note from Ram (+{{ gift_price|inr }})</span></label>
+      {% endif %}
+    </div>
+
+    <div class="step-card">
+      <div class="step-card__head"><h2><span class="outline-num outline-num--sm">3</span> Payment</h2></div>
+      <div class="method-tabs" role="radiogroup">
+        {% for m in ['UPI', 'Card', 'Net banking', 'Wallet'] %}
+        <label class="method-tab"><input type="radio" name="payment_method" value="{{ m }}"{% if form.payment_method.data == m %} checked{% endif %}><span>{{ m }}</span></label>
+        {% endfor %}
+      </div>
+      <p class="muted small">{{ icon('lock', 14) }} You'll finish in the gateway's secure window. D.Ram never stores card or UPI details.</p>
+    </div>
+  </form>
+
+  <aside class="summary-card summary-card--bag">
+    <h2>Your bag</h2>
+    <ul class="mini-lines">
+      {% for l in lines %}
+      <li><img src="{{ art_url(l.painting) if l.kind == 'painting' else art_url(None, mood='terracotta', label='Custom') }}" alt="">
+        <div><strong>{{ l.title }}</strong>
+          <small>{% if l.kind == 'commission' %}<span class="pill-note">Custom painting &middot; token now</span>{% else %}{{ l.subtitle }}{% endif %}</small></div>
+        <b>{{ l.total|inr }}</b></li>
+      {% endfor %}
+    </ul>
+    <form class="coupon" method="post" action="{{ url_for('cart.coupon') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ url_for('checkout.index') }}">
+      <input type="text" name="code" placeholder="Coupon or gift card" aria-label="Coupon code" value="{{ totals.coupon_code }}">
+      <button class="btn btn--outline" type="submit">Apply</button>
+    </form>
+    <dl class="totals">
+      <div><dt>Items</dt><dd>{{ totals.items_subtotal|inr }}</dd></div>
+      <div data-row="discount"{% if totals.discount <= 0 %} hidden{% endif %}><dt>Discount</dt><dd>&minus;<span data-total-text="discount">{{ totals.discount|inr }}</span></dd></div>
+      <div><dt>Shipping</dt><dd data-total-text="shipping">{{ totals.shipping|inr if totals.shipping > 0 else 'Free' }}</dd></div>
+      <div data-row="gift_wrap"{% if totals.gift_wrap <= 0 %} hidden{% endif %}><dt>Gift wrap</dt><dd data-total-text="gift_wrap">{{ totals.gift_wrap|inr }}</dd></div>
+      <div class="muted"><dt>GST included</dt><dd data-total-text="gst_included">{{ totals.gst_included|inr }}</dd></div>
+    </dl>
+    <div class="pay-now"><span>Pay now</span><strong data-total-text="total">{{ totals.total|inr }}</strong></div>
+    {% if totals.balance_due > 0 or totals.balance_unknown %}
+    <p class="muted small">Custom painting balance {{ totals.balance_due|inr if not totals.balance_unknown else 'confirmed by Ram' }} due after you approve the painting.</p>
+    {% endif %}
+    <button class="btn btn--navy btn--block btn--lg" type="submit" form="checkout-form">{{ icon('lock', 16) }} Pay <span data-total-text="total">{{ totals.total|inr }}</span> with <span id="method-label">{{ form.payment_method.data or 'UPI' }}</span></button>
+    <p class="methods-note">UPI &middot; Visa &middot; Mastercard &middot; RuPay &middot; Net banking</p>
+  </aside>
+</section>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/checkout.js') }}" defer></script>{% endblock %}

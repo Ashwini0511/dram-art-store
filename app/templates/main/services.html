@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import icon with context %}
+{% block title %}Services · D.Ram{% endblock %}
+
+{% macro heading(s) %}{% if s.accent_word %}{{ s.title_plain }} <em>{{ s.accent_word }}</em>{% else %}{{ s.name }}{% endif %}{% endmacro %}
+
+{% block content %}
+<section class="container page-hero services-hero">
+  <span class="watermark" style="right:0;top:0" aria-hidden="true">सेवा</span>
+  <p class="script">five ways to work with Ram &ndash;</p>
+  <h1 class="display">Ser<em>vices</em></h1>
+  <p class="lead">Every piece is made by hand, start to finish, by Ram. Pick a service, share your idea, and approve a sketch before a single brushstroke of the final.</p>
+  <div class="chip-wrap">{% for s in services %}<a class="chip chip--sm" href="#{{ s.slug }}">{{ s.name }}</a>{% endfor %}</div>
+</section>
+
+{% set physical = services[0] %}
+{% set digital = services[1] %}
+<section class="container service-row" id="{{ physical.slug }}">
+  <div class="service-row__img"><img src="{{ art_url(physical, ratio='3x2') }}" alt="{{ physical.name }} (placeholder)"></div>
+  <div class="service-row__copy">
+    <div class="service-row__top"><span class="outline-num">01</span><span class="eyebrow">Most loved</span></div>
+    <h2 class="h-section">{{ heading(physical) }}</h2>
+    <p class="muted">{{ physical.description }}</p>
+    <ul class="ticks">{% for b in physical.bullet_list %}<li>{{ icon('check', 15) }} {{ b }}</li>{% endfor %}</ul>
+    <dl class="facts">
+      <div><dt>From</dt><dd>{{ physical.from_price|inr }}</dd></div>
+      <div><dt>Turnaround</dt><dd>{{ physical.turnaround }}</dd></div>
+      <div><dt>Sizes</dt><dd>{{ physical.sizes }}</dd></div>
+    </dl>
+    <div class="btn-row"><a class="btn btn--terracotta" href="{{ link('custom.brief', service=physical.slug) }}">{{ icon('sparkle') }} Customise this painting</a>
+      <a class="btn btn--outline" href="{{ link('main.portfolio', category='Painting') }}">See examples</a></div>
+  </div>
+</section>
+
+<section class="container service-row service-row--flip" id="{{ digital.slug }}">
+  <div class="service-row__copy">
+    <span class="outline-num">02</span>
+    <h2 class="h-section">{{ heading(digital) }}</h2>
+    <p class="muted">{{ digital.description }}</p>
+    <ul class="ticks">{% for b in digital.bullet_list %}<li>{{ icon('check', 15) }} {{ b }}</li>{% endfor %}</ul>
+    <dl class="facts">
+      <div><dt>From</dt><dd>{{ digital.from_price|inr }}</dd></div>
+      <div><dt>Turnaround</dt><dd>{{ digital.turnaround }}</dd></div>
+      <div><dt>Delivery</dt><dd>{{ digital.delivery }}</dd></div>
+    </dl>
+    <div class="btn-row"><a class="btn btn--terracotta" href="{{ link('custom.brief', service=digital.slug) }}">{{ icon('sparkle') }} Customise this painting</a>
+      <a class="btn btn--outline" href="{{ link('main.portfolio', category='Digital') }}">See examples</a></div>
+  </div>
+  <div class="service-row__img"><img src="{{ art_url(digital, ratio='3x2') }}" alt="{{ digital.name }} (placeholder)"></div>
+</section>
+
+<section class="container card-grid card-grid--2 section--tight">
+  {% for s in services[2:4] %}
+  <article class="service-card" id="{{ s.slug }}">
+    <div class="service-card__img"><img src="{{ art_url(s, ratio='3x1') }}" alt="{{ s.name }} (placeholder)" loading="lazy"></div>
+    <div class="service-card__body">
+      <h3><span class="outline-num outline-num--sm">0{{ s.number }}</span> {{ heading(s) }}</h3>
+      <p class="muted">{{ s.description }}</p>
+      <div class="service-card__foot"><span><strong>From {{ s.from_price|inr }}</strong> &middot; {{ s.turnaround }}</span>
+        <a class="text-link text-link--terracotta" href="{{ link('custom.brief', service=s.slug) }}">Customise &rarr;</a></div>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+
+{% set concept = services[4] %}
+<section class="container section--tight" id="{{ concept.slug }}">
+  <div class="banner banner--navy banner--stack">
+    <span class="watermark" style="right:3rem;top:-1.5rem;color:rgba(255,255,255,.05)" aria-hidden="true">स्टूडिओ</span>
+    <div class="banner__head">
+      <div><p class="script script--gold">for studios &amp; agencies</p>
+        <h2 class="banner__title">Concept <em>art</em></h2></div>
+      <p class="banner__aside">15+ years in animation and VFX pipelines. Quoted per project, NDA-friendly.</p>
+    </div>
+    <div class="banner__wide"><img src="{{ art_url(concept, ratio='4x1') }}" alt="Concept art (placeholder)"></div>
+    <h3 class="banner__sub">05 &middot; Concept art</h3>
+    <p class="banner__text">{{ concept.tagline }}.</p>
+    <div class="btn-row"><a class="btn btn--gold" href="{{ link('main.about', topic='concept') }}#contact">Request a quote {{ icon('arrow') }}</a>
+      <a class="btn btn--outline-light" href="{{ link('main.portfolio', category='Concept art') }}">View showreel</a></div>
+  </div>
+</section>
+
+<section class="container faq" id="faq">
+  <div>
+    <p class="script">good to know</p>
+    <h2 class="h-section">Questions,<br><em>answered</em></h2>
+    <p class="muted">Still unsure? Ram replies on WhatsApp, usually the same evening.</p>
+    <a class="btn btn--outline" href="{{ ask_url }}">{{ icon('whatsapp', 15) }} Ask Ram</a>
+  </div>
+  <div class="faq__list">
+    {% for f in faqs %}
+    <details class="faq__item"{% if loop.first %} open{% endif %}><summary>{{ f.question }}<span class="accordion__icon">+</span></summary><p>{{ f.answer }}</p></details>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

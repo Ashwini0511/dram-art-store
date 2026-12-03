@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import icon with context %}
+{% block title %}Pay balance · D.Ram{% endblock %}
+
+{% block content %}
+<section class="container page-hero page-hero--tight">
+  <p class="script">almost home</p>
+  <h1 class="display">Pay the <em>balance</em></h1>
+</section>
+<section class="container checkout">
+  <form class="checkout__steps" id="checkout-form" method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="step-card">
+      <div class="step-card__head"><h2><span class="outline-num outline-num--sm">1</span> Contact</h2></div>
+      <div class="two-col">
+        <label class="field">Email{{ form.email() }}</label>
+        <label class="field">Mobile{{ form.phone() }}</label>
+      </div>
+    </div>
+    <div class="step-card">
+      <div class="step-card__head"><h2><span class="outline-num outline-num--sm">2</span> Delivery</h2></div>
+      <div class="two-col two-col--address">
+        <label class="field">Address{{ form.address(rows=2) }}</label>
+        <label class="field">PIN code{{ form.pin_code(inputmode="numeric", maxlength=6) }}</label>
+      </div>
+      <div class="radio-cards">
+        <label class="radio-card"><input type="radio" name="delivery_method" value="courier"{% if form.delivery_method.data != 'pickup' %} checked{% endif %}>
+          <span class="radio-card__body"><i></i>Insured courier &middot; 5–9 days<strong>{{ totals.shipping|inr if totals.shipping > 0 else 'Free' }}</strong></span></label>
+        <label class="radio-card"><input type="radio" name="delivery_method" value="pickup"{% if form.delivery_method.data == 'pickup' %} checked{% endif %}>
+          <span class="radio-card__body"><i></i>Pick up at Pune studio<strong>Free</strong></span></label>
+      </div>
+      <p class="muted small">Switching delivery updates the total when you continue.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-card__head"><h2><span class="outline-num outline-num--sm">3</span> Payment</h2></div>
+      <div class="method-tabs" role="radiogroup">
+        {% for m in ['UPI', 'Card', 'Net banking', 'Wallet'] %}
+        <label class="method-tab"><input type="radio" name="payment_method" value="{{ m }}"{% if (form.payment_method.data or 'UPI') == m %} checked{% endif %}><span>{{ m }}</span></label>
+        {% endfor %}
+      </div>
+    </div>
+  </form>
+  <aside class="summary-card">
+    <h2>Balance</h2>
+    <dl class="totals">
+      <div><dt>{{ c.service.name }}</dt><dd>{{ (c.final_price or c.estimated_total)|inr }}</dd></div>
+      <div class="muted"><dt>Token already paid</dt><dd>&minus;{{ c.token_amount|inr }}</dd></div>
+      <div><dt>Shipping</dt><dd>{{ totals.shipping|inr if totals.shipping > 0 else 'Free' }}</dd></div>
+      <div class="muted"><dt>GST included</dt><dd>{{ totals.gst_included|inr }}</dd></div>
+    </dl>
+    <div class="pay-now"><span>Pay now</span><strong>{{ totals.total|inr }}</strong></div>
+    <button class="btn btn--navy btn--block btn--lg" type="submit" form="checkout-form">{{ icon('lock', 16) }} Continue to payment</button>
+  </aside>
+</section>
+{% endblock %}

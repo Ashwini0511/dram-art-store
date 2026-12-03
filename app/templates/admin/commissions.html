@@ -1,0 +1,23 @@
+{% extends "admin/base.html" %}
+{% block title %}Custom paintings{% endblock %}
+{% block content %}
+<h1 class="admin-h1">Custom paintings</h1>
+<div class="chip-row" style="margin-bottom:20px">
+  <a class="chip{% if not todo %} is-active{% endif %}" href="{{ url_for('admin.commissions') }}">All</a>
+  <a class="chip{% if todo %} is-active{% endif %}" href="{{ url_for('admin.commissions', todo=1) }}">Needs my action</a>
+</div>
+<table class="table">
+  <thead><tr><th>Customer</th><th>Service</th><th>Stage</th><th>Price</th><th>Next step</th></tr></thead>
+  <tbody>
+  {% for c, hint in rows %}
+  <tr>
+    <td><a href="{{ url_for('admin.commission_detail', commission_id=c.id) }}"><strong>{{ c.user.name }}</strong></a><br><small class="muted">{{ (c.created_at|local).strftime('%d %b %Y') }}</small></td>
+    <td>{{ c.service.name }}{% if c.size %}<br><small class="muted">{{ c.size }}</small>{% endif %}</td>
+    <td><span class="pill pill--{{ 'processing' if c.stage != 'final' else 'shipped' }}">{{ c.stage|replace('_', ' ') }}</span></td>
+    <td>{{ (c.final_price or c.estimated_total)|inr if (c.final_price or c.estimated_total) else 'On request' }}</td>
+    <td>{{ hint or '—' }}</td>
+  </tr>
+  {% else %}<tr><td colspan="5" class="muted">Nothing here.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

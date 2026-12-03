@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import icon with context %}
+{% block title %}About Ram · D.Ram{% endblock %}
+
+{% block content %}
+<section class="container about-hero">
+  <div class="about-hero__photo">
+    <img src="{{ ram_photo_url() }}" alt="Ram Deshmukh">
+    <span class="signature signature--left">&ndash; Ram</span>
+    <div class="polaroid polaroid--inset"><img src="{{ art_url(None, mood='navy', label='Shiva', ratio='1x1') }}" alt="Painting (placeholder)"></div>
+  </div>
+  <div class="about-hero__copy">
+    <span class="watermark watermark--about" aria-hidden="true">नमस्कार</span>
+    <p class="script">the artist &ndash;</p>
+    <h1 class="display">Hi, I'm <em>Ram</em></h1>
+    <p class="quote-lead">"Fifteen years drawing worlds for films. Now I paint yours."</p>
+    <p class="muted">[Ram's story in his own words: growing up in Maharashtra, studying at the College of Art, 15+ years in animation and VFX as an illustrator and concept artist, and why he started painting custom pieces for people's homes.]</p>
+    <div class="btn-row"><a class="btn btn--terracotta" href="{{ link('custom.brief') }}">{{ icon('sparkle') }} Customise a painting</a>
+      <a class="btn btn--outline" href="{{ link('main.portfolio') }}">See his work</a></div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="container stats__grid">
+    <div><strong>15+</strong><span>years in animation &amp; VFX</span></div>
+    <div><strong>[N]</strong><span>paintings in homes</span></div>
+    <div><strong>5</strong><span>ways to customise</span></div>
+    <div><strong>14k</strong><span>followers on Instagram</span></div>
+  </div>
+</section>
+
+<section class="container journey">
+  <div><p class="script">the journey</p><h2 class="h-section">From film sets to <em>your wall</em></h2></div>
+  <ol class="timeline">
+    <li><span class="timeline__year">[Year]</span><div><strong>College of Art</strong><p>[Where it started: drawing, painting and composition.]</p></div></li>
+    <li><span class="timeline__year">[Years]</span><div><strong>Animation &amp; VFX</strong><p>[Concept design and illustration for studio projects.]</p></div></li>
+    <li><span class="timeline__year">[Year]</span><div><strong>Back to the canvas</strong><p>[Acrylic and watercolour paintings: deities, landscapes, people.]</p></div></li>
+    <li><span class="timeline__year timeline__year--now">2026</span><div><strong>D.Ram opens</strong><p>Originals and custom paintings, made in Pune, delivered across India.</p></div></li>
+  </ol>
+</section>
+
+<section class="container studio-strip">
+  <div class="studio-strip__wide"><img src="{{ art_url(None, mood='paper', label='The Pune studio', ratio='16x7') }}" alt="The Pune studio (placeholder)"><span class="script script--light">the Pune studio</span></div>
+  <div class="studio-strip__tall"><img src="{{ art_url(None, mood='teal', label='Studio', ratio='4x7') }}" alt="Studio (placeholder)"></div>
+</section>
+
+<section class="container section about-contact" id="contact">
+  <div class="contact-card">
+    <div>
+      <p class="script">say hello</p>
+      <h2 class="h-section">Let's <em>talk</em></h2>
+      <ul class="contact-list">
+        <li><span class="ci ci--green">{{ icon('whatsapp', 16) }}</span> {% if whatsapp_url %}<a href="{{ whatsapp_url }}" rel="noopener">WhatsApp &middot; {{ config.CONTACT_WHATSAPP }}</a>{% else %}WhatsApp &middot; [+91 number]{% endif %}</li>
+        <li><span class="ci ci--navy">{{ icon('mail', 16) }}</span> {% if config.CONTACT_EMAIL %}<a href="mailto:{{ config.CONTACT_EMAIL }}">{{ config.CONTACT_EMAIL }}</a>{% else %}[hello@domain]{% endif %}</li>
+        <li><span class="ci ci--terra">{{ icon('camera', 16) }}</span> <a href="{{ config.INSTAGRAM_URL }}" rel="noopener">Instagram &middot; @rambdeshmukh</a></li>
+        <li><span class="ci ci--gold">{{ icon('calendar', 16) }}</span> Studio visits in Pune by appointment</li>
+      </ul>
+    </div>
+    <form class="contact-form" method="post" action="{{ link('main.contact') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if subject %}<input type="hidden" name="subject" value="{{ subject }}">{% endif %}
+      <label>Your name<input type="text" name="name" maxlength="120" value="{{ draft.get('name', '') }}" required{% if errors.get('name') %} aria-invalid="true" autofocus{% endif %}>{% for e in errors.get('name', []) %}<small class="field__error">{{ e }}</small>{% endfor %}</label>
+      <label>Email or phone<input type="text" name="email" maxlength="190" value="{{ draft.get('email', '') }}" required{% if errors.get('email') %} aria-invalid="true" autofocus{% endif %}>{% for e in errors.get('email', []) %}<small class="field__error">{{ e }}</small>{% endfor %}</label>
+      <label class="contact-form__wide">Message<textarea name="message" rows="4" maxlength="4000" placeholder="{{ 'Tell Ram about the project: scope, timeline, usage…' if subject else 'A question, a collaboration, or just hello…' }}" required{% if errors.get('message') %} aria-invalid="true" autofocus{% endif %}>{{ draft.get('message', '') }}</textarea>{% for e in errors.get('message', []) %}<small class="field__error">{{ e }}</small>{% endfor %}</label>
+      <button class="btn btn--navy" type="submit">Send message {{ icon('arrow') }}</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

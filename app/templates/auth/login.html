@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import icon with context %}
+{% block title %}Log in · D.Ram{% endblock %}
+
+{% block content %}
+<section class="container auth">
+  <span class="watermark" style="right:0;top:0" aria-hidden="true">नमस्कार</span>
+  <div class="auth__card">
+    <p class="script">welcome back</p>
+    <h1 class="h-section">Log <em>in</em></h1>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      <label class="field">Email
+        {{ form.email(autocomplete="email", placeholder="you@example.com", autofocus=true) }}
+        {% for e in form.email.errors %}<small class="field__error">{{ e }}</small>{% endfor %}
+      </label>
+      <label class="field">Password
+        {{ form.password(autocomplete="current-password") }}
+        {% for e in form.password.errors %}<small class="field__error">{{ e }}</small>{% endfor %}
+      </label>
+      <button class="btn btn--navy btn--block" type="submit">Log in {{ icon('arrow') }}</button>
+    </form>
+    <p class="muted auth__alt">New here? <a class="text-link" href="{{ url_for('auth.register', next=next_url or None) }}">Create an account</a></p>
+  </div>
+</section>
+{% endblock %}

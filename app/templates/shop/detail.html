@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import icon, product_card with context %}
+{% block title %}{{ painting.title }} · D.Ram{% endblock %}
+
+{% block content %}
+<nav class="container breadcrumb" aria-label="Breadcrumb">
+  <a href="{{ link('main.home') }}">Home</a> / <a href="{{ link('shop.index') }}">Shop art</a> / <span>{{ painting.medium }}</span>
+</nav>
+
+<section class="container pdp">
+  <div class="pdp__gallery">
+    <div class="pdp__thumbs">
+      <button class="thumb is-active" type="button" data-thumb aria-label="Show main view"><img src="{{ art_url(painting) }}" alt=""></button>
+      {% for src in photos %}
+      <button class="thumb" type="button" data-thumb aria-label="Show view {{ loop.index + 1 }}"><img src="{{ src }}" alt=""></button>
+      {% else %}
+      <button class="thumb" type="button" data-thumb aria-label="Show detail"><img src="{{ art_url(None, mood='paper', label='Detail', ratio='1x1') }}" alt=""></button>
+      <button class="thumb" type="button" data-thumb aria-label="Show in a room"><img src="{{ art_url(None, mood='navy', label='In room', ratio='1x1') }}" alt=""></button>
+      {% endfor %}
+      <button class="thumb thumb--video" type="button" aria-label="Play video" data-video="{{ video }}">{{ icon('play', 18) }}</button>
+    </div>
+    <div class="pdp__main">
+      <div class="pdp__image"><img id="pdp-main-image" src="{{ art_url(painting) }}" alt="{{ painting.title }}"></div>
+      <div class="ar-panel">
+        <span class="qr" aria-hidden="true"></span>
+        <div>
+          <strong>{{ icon('cube', 16) }} See it on your wall</strong>
+          <p>Scan with your phone to place it at true size, no app needed.</p>
+        </div>
+        <div class="chip-wrap"><span class="chip chip--sm">Living room</span><span class="chip chip--sm">Bedroom</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pdp__info">
+    <p class="pdp__kicker">
+      {% if painting.availability == 'sold' %}<span class="badge badge--navy">Sold</span>
+      {% elif painting.badge %}<span class="badge badge--gold">{{ painting.badge }}</span>{% endif %}
+      {% if painting.listing_type == 'original' %}Original &middot; signed &middot; {{ (painting.created_at|local).year }}{% endif %}
+    </p>
+    <h1 class="pdp__title">{% set parts = painting.title.split(', ', 1) %}{{ parts[0] }}{% if parts|length > 1 %},<br><em>{{ parts[1] }}</em>{% endif %}</h1>
+    <p class="muted">{{ painting.material or painting.medium }}{% if painting.dimensions %} &middot; {{ painting.dimensions }}{% endif %} &middot; by <span class="script script--inline">Ram Deshmukh</span></p>
+    <p class="pdp__price">{{ painting.price|inr }} <small>incl. GST</small></p>
+    <p class="stock stock--{{ painting.availability }}">
+      {% if painting.availability == 'available' %}&#9679; In stock &middot; ships in 3–5 days &middot; delivered in 5–9 days
+      {% elif painting.availability == 'made_to_order' %}&#9679; Made to order &middot; Ram confirms price and dates in 48 h
+      {% else %}&#9679; Sold &middot; Ram can paint a similar piece for you{% endif %}
+    </p>
+
+    <form method="post" action="{{ link('cart.add') }}" class="pdp__form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="painting_id" value="{{ painting.id }}">
+      {% if painting.medium != 'Digital' %}
+      <div class="pdp__label"><strong>Frame</strong><span class="muted">Ready to hang as is</span></div>
+      <div class="frame-picker" role="radiogroup" aria-label="Frame">
+        {% for key, label, color in [('none', 'No frame', '#ECE6DA'), ('black', 'Black', '#16162a'), ('teak', 'Teak', '#8a5a1a')] %}
+        <label class="frame-option"><input type="radio" name="frame" value="{{ key }}"{% if loop.first %} checked{% endif %}>
+          <span><i style="--c:{{ color }}"></i>{{ label }}</span></label>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <div class="pdp__actions">
+        {% if painting.is_purchasable %}
+        <button class="btn btn--navy btn--block" type="submit">Add to bag {{ icon('arrow') }}</button>
+        {% else %}
+        <button class="btn btn--navy btn--block" type="button" disabled>{{ 'Sold' if painting.availability == 'sold' else 'Made to order' }}</button>
+        {% endif %}
+        <button class="heart-btn heart-btn--lg{% if painting.id in wishlist_ids %} is-on{% endif %}" type="button" aria-label="Save to wishlist" data-wishlist="{{ painting.id }}" aria-pressed="{{ 'true' if painting.id in wishlist_ids else 'false' }}">{{ icon('heart', 18) }}</button>
+      </div>
+    </form>
+    <a class="btn btn--outline-terracotta btn--block" href="{{ link('custom.brief') }}">{{ icon('sparkle') }} Customise a similar painting</a>
+
+    <ul class="assure">
+      <li>{{ icon('award', 16) }} Certificate of authenticity</li>
+      <li>{{ icon('truck', 16) }} Insured, padded shipping</li>
+      <li>{{ icon('lock', 16) }} Secure checkout</li>
+      <li>{{ icon('gift', 16) }} 7-day returns</li>
+    </ul>
+
+    <details class="accordion"><summary>Details &amp; care<span class="accordion__icon">+</span></summary>
+      <p>{{ painting.description or '[Details and care instructions to be supplied by Ram.]' }}</p></details>
+    <details class="accordion"><summary>Shipping &amp; returns<span class="accordion__icon">+</span></summary>
+      <p>[Shipping and returns policy to be supplied by Ram.]</p></details>
+  </div>
+</section>
+
+<section class="band band--navy">
+  <div class="container band__grid">
+    <div>
+      <p class="script script--gold">from Ram's notebook</p>
+      <h2 class="band__title">The story <em>behind it</em></h2>
+      <p class="band__text">{{ painting.story or "[Ram's note on this piece: the idea, layers of deep blue, the gold built up over weeks, and what it means to him.]" }}</p>
+      <div class="byline"><img src="{{ ram_photo_url() }}" alt=""><div><span class="script script--gold script--lg">Ram Deshmukh</span><small>Illustrator &amp; concept artist, Pune</small></div></div>
+    </div>
+    <div class="video-tile" data-video="{{ video }}" role="button" tabindex="0" aria-label="Play the story video"><img src="{{ art_url(None, mood='paper', label='Story video', ratio='3x2') }}" alt="Story video (placeholder)"><span class="play-btn">{{ icon('play', 22) }}</span></div>
+  </div>
+</section>
+
+<section class="container section pdp-related">
+  <h2 class="h-section">You may also <em>love</em></h2>
+  <div class="card-grid card-grid--4">
+    {% for p in related %}{{ product_card(p, 'related') }}{% endfor %}
+  </div>
+</section>
+{% endblock %}

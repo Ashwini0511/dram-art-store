@@ -1,0 +1,39 @@
+{% extends "admin/base.html" %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<h1 class="admin-h1">Categories</h1>
+<form class="panel admin-form" method="post" enctype="multipart/form-data" novalidate>
+  {{ form.hidden_tag() }}
+  <h2>Add a category</h2>
+  <div class="admin-form__grid">
+    <label class="field">Name{{ form.name() }}{% for e in form.name.errors %}<small class="field__error">{{ e }}</small>{% endfor %}</label>
+    <label class="field">Image (optional)<input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label>
+  </div>
+  <label class="field">Description{{ form.description(rows=2) }}</label>
+  <button class="btn btn--navy" type="submit">Add category</button>
+</form>
+
+<table class="table">
+  <thead><tr><th>Category</th><th>Description</th><th>Paintings</th><th></th></tr></thead>
+  <tbody>
+  {% for c, n in rows %}
+  <tr>
+    <td colspan="3">
+      <form class="inline-edit" method="post" action="{{ url_for('admin.category_edit', category_id=c.id) }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" name="name" value="{{ c.name }}" required maxlength="80" aria-label="Name">
+        <input type="text" name="description" value="{{ c.description or '' }}" maxlength="1000" placeholder="Description" aria-label="Description">
+        <input type="file" name="image" accept="image/jpeg,image/png,image/webp" aria-label="Image">
+        <span class="muted">{{ n }} painting{{ '' if n == 1 else 's' }}</span>
+        <button class="btn btn--outline" type="submit">Save</button>
+      </form>
+    </td>
+    <td>
+      <form method="post" action="{{ url_for('admin.category_delete', category_id=c.id) }}" data-confirm="Delete the category '{{ c.name }}'?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-link text-link--muted" type="submit">Delete</button></form>
+    </td>
+  </tr>
+  {% else %}<tr><td colspan="4" class="muted">No categories yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

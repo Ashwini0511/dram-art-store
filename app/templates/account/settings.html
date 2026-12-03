@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import icon with context %}
+{% block title %}Account settings · D.Ram{% endblock %}
+
+{% block content %}
+<section class="container page-hero page-hero--tight">
+  <p class="script">your details</p>
+  <h1 class="display">Account <em>settings</em></h1>
+</section>
+
+<section class="container settings">
+  <form class="step-card" method="post" action="{{ url_for('account.settings_profile') }}" novalidate>
+    {{ profile.hidden_tag() }}
+    <h2>Your details</h2>
+    <label class="field">{{ profile.name.label.text }}{{ profile.name(autocomplete="name") }}</label>
+    <label class="field">{{ profile.email.label.text }}{{ profile.email(autocomplete="email") }}</label>
+    <label class="field">{{ profile.phone.label.text }}{{ profile.phone(autocomplete="tel") }}</label>
+    <label class="field">{{ profile.current_password.label.text }}{{ profile.current_password(autocomplete="current-password") }}</label>
+    <button class="btn btn--navy" type="submit">Save details</button>
+    {% if current_user.is_admin %}<p class="muted small">You are an administrator. Changing your email here changes the address you log in with.</p>{% endif %}
+  </form>
+
+  <form class="step-card" method="post" action="{{ url_for('account.settings_password') }}" novalidate>
+    {{ password_form.hidden_tag() }}
+    <h2>Change password</h2>
+    <label class="field">{{ password_form.current_password.label.text }}{{ password_form.current_password(autocomplete="current-password") }}</label>
+    <label class="field">{{ password_form.new_password.label.text }}{{ password_form.new_password(autocomplete="new-password") }}</label>
+    <label class="field">{{ password_form.confirm.label.text }}{{ password_form.confirm(autocomplete="new-password") }}</label>
+    <button class="btn btn--navy" type="submit">Change password</button>
+  </form>
+</section>
+{% endblock %}

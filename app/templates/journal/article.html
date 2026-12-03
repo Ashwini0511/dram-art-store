@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import icon with context %}
+{% block title %}{{ post.title }} · D.Ram Journal{% endblock %}
+{% block content %}
+<article class="container prose prose--wide">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="{{ url_for('journal.index') }}">Journal</a> / <span>{{ post.category }}</span></nav>
+  <p class="meta"><span class="eyebrow eyebrow--gold" style="margin:0">{{ post.category }}</span> &middot; {{ post.read_minutes }} min read &middot; {{ post.published_at.strftime('%d %b %Y') }}</p>
+  <h1 class="display">{{ post.title }}{% if post.accent_word %} <em>{{ post.accent_word }}</em>{% endif %}</h1>
+  <div class="article__hero"><img src="{{ art_url(post, ratio='3x2') }}" alt=""></div>
+  {% if post.excerpt %}<p class="lead">{{ post.excerpt }}</p>{% endif %}
+  {% for p in paragraphs %}<p>{{ p }}</p>{% endfor %}
+  <div class="byline byline--dark"><img src="{{ ram_photo_url() }}" alt=""><span class="script script--navy script--lg">Ram Deshmukh</span></div>
+</article>
+
+<section class="container section">
+  <h2 class="h-section">More <em>notes</em></h2>
+  <div class="card-grid card-grid--3">
+    {% for m in more %}
+    <article class="post-card">
+      <a class="post-card__img" href="{{ url_for('journal.article', slug=m.slug) }}"><img src="{{ art_url(m, ratio='3x2') }}" alt="" loading="lazy"></a>
+      <p class="eyebrow eyebrow--gold">{{ m.category }} <span>&middot; {{ m.read_minutes }} min</span></p>
+      <h3><a href="{{ url_for('journal.article', slug=m.slug) }}">{{ m.title }}</a></h3>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

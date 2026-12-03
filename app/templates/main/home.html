@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import icon, stars, section_head, product_card with context %}
+{% block title %}D.Ram · Paintings, sketches &amp; custom art by Ram Deshmukh{% endblock %}
+
+{% block content %}
+{# ---------- Hero ---------- #}
+<section class="hero container">
+  <span class="watermark watermark--hero" aria-hidden="true">कला</span>
+  <div class="hero__copy">
+    <p class="script">original art &middot; made in Pune</p>
+    <h1 class="hero__title">Painted<br><em>for you</em></h1>
+    <p class="lead">Paintings, sketches, caricatures and concept art by Ram Deshmukh, 15+ years in film and VFX. Buy a ready piece, or customise one that's only yours.</p>
+    <div class="btn-row">
+      <a class="btn btn--navy" href="{{ link('shop.index') }}">Shop ready-to-hang {{ icon('arrow') }}</a>
+      <a class="btn btn--terracotta" href="{{ link('custom.brief') }}">{{ icon('sparkle') }} Customise a painting</a>
+    </div>
+    <ul class="trust-row">
+      <li>{{ icon('award', 15) }} Certificate with every original</li>
+      <li>{{ icon('truck', 15) }} Insured shipping</li>
+      <li class="trust-row__rating">{{ icon('star', 15) }} [4.9] from [40]+ buyers</li>
+    </ul>
+  </div>
+  <div class="hero__art">
+    <div class="hero__frame"><img src="{{ art_url(None, mood='dusk', label='Temple at Dusk') }}" alt="Temple at Dusk, placeholder artwork"></div>
+    {% if hero_painting %}
+    <a class="finished-card" href="{{ link('shop.detail', slug=hero_painting.slug) }}">
+      <img src="{{ art_url(hero_painting) }}" alt="">
+      <div>
+        <span class="script script--sm">just finished</span>
+        <strong>{{ hero_painting.title }}</strong>
+        <small>{{ hero_painting.price|inr }} &middot; view &rarr;</small>
+      </div>
+    </a>
+    {% endif %}
+  </div>
+</section>
+
+{# ---------- 01 Five ways ---------- #}
+<section class="container section home-services">
+  {{ section_head('01', 'what Ram makes', 'Five ways to', 'own', 'See all services', link('main.services'), suffix='his art') }}
+  <div class="service-grid">
+    {% for s in services %}
+    <a class="service-tile{% if s.quote_only %} service-tile--wide{% endif %}" href="{{ link('main.services') }}#{{ s.slug }}">
+      <div class="service-tile__img"><img src="{{ art_url(s, label=s.name, ratio='3x2' if not s.quote_only else '3x1') }}" alt="{{ s.name }} (placeholder artwork)" loading="lazy"></div>
+      <div class="service-tile__row"><h3>{{ s.name }}</h3><span>{{ s.short_time }}</span></div>
+      <p class="service-tile__desc">{{ s.tagline }}{% if s.from_price %} &middot; from {{ s.from_price|inr }}{% endif %}</p>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+{# ---------- Customise banner ---------- #}
+<section class="container section home-banner">
+  <div class="banner banner--navy banner--home">
+    <span class="watermark watermark--banner" aria-hidden="true">कला</span>
+    <div class="banner__copy">
+      <p class="script script--gold">customise your own &ndash;</p>
+      <h2 class="banner__title">From a sketch<br>to <em>your wall</em></h2>
+      <ol class="steps">
+        <li><span class="outline-num">1</span><div><strong>Share your idea</strong><small>Brief, photos, size, deadline</small></div></li>
+        <li><span class="outline-num">2</span><div><strong>Pay a token to book</strong><small>Price confirmed in 48 h</small></div></li>
+        <li><span class="outline-num">3</span><div><strong>Approve the sketch</strong><small>Watch progress photos</small></div></li>
+        <li><span class="outline-num">4</span><div><strong>Pay balance, hang it</strong><small>Shipped insured, certified</small></div></li>
+      </ol>
+      <a class="btn btn--gold" href="{{ link('custom.brief') }}">Start a brief {{ icon('arrow') }}</a>
+    </div>
+    <div class="banner__art">
+      <span class="script script--gold script--label">sketch &rarr; final</span>
+      <div class="polaroid polaroid--left"><img src="{{ art_url(None, mood='stone', label='Sketch', ratio='4x5') }}" alt="Sketch (placeholder)"></div>
+      <div class="polaroid polaroid--right"><img src="{{ art_url(None, mood='teal', label='Final painting', ratio='4x5') }}" alt="Final painting (placeholder)"></div>
+    </div>
+  </div>
+</section>
+
+{# ---------- 02 Ready to hang ---------- #}
+<section class="container section home-ready">
+  {{ section_head('02', 'fresh off the easel', 'Ready to', 'hang', 'View all ' ~ total_paintings, link('shop.index')) }}
+  <div class="card-grid card-grid--4">
+    {% for p in featured %}{{ product_card(p, 'home') }}{% endfor %}
+  </div>
+</section>
+
+{# ---------- Meet the artist ---------- #}
+<section class="container section artist">
+  <div class="artist__photo">
+    <img src="{{ ram_photo_url() }}" alt="Ram Deshmukh">
+    <span class="signature">&ndash; D.Ram</span>
+  </div>
+  <div class="artist__copy">
+    <p class="script">meet the artist</p>
+    <h2 class="quote-title">"Fifteen years drawing worlds for films. Now I paint <em>yours.</em>"</h2>
+    <p class="muted">[Ram's short bio: College of Art, 15+ years in animation and VFX, concept design, and why he paints.]</p>
+    <div class="btn-row">
+      <a class="btn btn--outline" href="{{ config.STUDIO_VIDEO_URL or link('main.about') }}">{{ icon('play', 14) }} Watch him paint</a>
+      <a class="text-link" href="{{ link('main.about') }}">Read his story</a>
+    </div>
+  </div>
+</section>
+
+{# ---------- Testimonials ---------- #}
+<section class="container section home-testimonials">
+  <div class="card-grid card-grid--3">
+    {% for t in testimonials %}
+    <figure class="testimonial">
+      <span class="testimonial__mark">{{ icon('quote', 26) }}</span>
+      {{ stars(t.rating) }}
+      <blockquote>{{ t.quote }}</blockquote>
+      <figcaption>{{ t.author }}{% if t.detail %} &middot; {{ t.detail }}{% endif %}</figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

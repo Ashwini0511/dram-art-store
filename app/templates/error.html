@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} · D.Ram{% endblock %}
+{% block content %}
+<section class="container page-hero">
+  <p class="script">{{ code }}</p>
+  <h1 class="display">Oops, <em>{{ message }}</em></h1>
+  <a class="btn btn--navy" href="{{ link('main.home') }}">Back to home</a>
+</section>
+{% endblock %}
