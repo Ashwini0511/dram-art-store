@@ -1,0 +1,64 @@
+name: Deploy to Elastic Beanstalk
+
+# Runs only when started by hand (Actions tab > this workflow > Run workflow).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write  # lets GitHub sign in to AWS without a stored access key
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  deploy:
+    needs: tests
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      APP: ${{ vars.EB_APPLICATION }}
+      ENVIRONMENT: ${{ vars.EB_ENVIRONMENT }}
+      REGION: ${{ vars.AWS_REGION }}
+      ROLE: ${{ vars.AWS_ROLE_ARN }}
+    steps:
+      - name: Check the repository settings
+        run: |
+          for name in APP ENVIRONMENT REGION ROLE; do
+            if [ -z "${!name}" ]; then echo "::error::Missing repository variable for $name"; exit 1; fi
+          done
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Build the upload bundle
+        run: git archive --format=zip --output=bundle.zip HEAD -- . ':(exclude)tests' ':(exclude).github'
+      - name: Upload and deploy
+        run: |
+          version="${GITHUB_SHA::7}-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          bucket=$(aws elasticbeanstalk create-storage-location --query S3Bucket --output text)
+          aws s3 cp bundle.zip "s3://$bucket/$APP/$version.zip"
+          aws elasticbeanstalk create-application-version --application-name "$APP" --version-label "$version" \
+            --source-bundle S3Bucket="$bucket",S3Key="$APP/$version.zip" --process
+          for i in $(seq 1 30); do
+            status=$(aws elasticbeanstalk describe-application-versions --application-name "$APP" \
+              --version-labels "$version" --query 'ApplicationVersions[0].Status' --output text)
+            [ "$status" = "PROCESSED" ] && break
+            [ "$status" = "FAILED" ] && { echo "::error::Beanstalk rejected the bundle"; exit 1; }
+            sleep 10
+          done
+          aws elasticbeanstalk update-environment --application-name "$APP" --environment-name "$ENVIRONMENT" \
+            --version-label "$version"
+          aws elasticbeanstalk wait environment-updated --application-name "$APP" --environment-names "$ENVIRONMENT"
+          running=$(aws elasticbeanstalk describe-environments --application-name "$APP" \
+            --environment-names "$ENVIRONMENT" --query 'Environments[0].VersionLabel' --output text)
+          if [ "$running" != "$version" ]; then
+            echo "::error::The environment is still running $running. Check the Events tab in Beanstalk."; exit 1
+          fi
+          echo "Deployed $version"
