@@ -88,9 +88,12 @@ def create_app(config_class=Config):
 def _configure_logging(app):
     if app.testing:
         return
-    logs = Path(__file__).resolve().parent.parent / "logs"  # not wherever the server was started from
-    logs.mkdir(exist_ok=True)
-    handler = RotatingFileHandler(logs / "app.log", maxBytes=1_000_000, backupCount=3)
+    if app.config["LOG_TO_STDOUT"]:
+        handler = logging.StreamHandler()
+    else:
+        logs = Path(__file__).resolve().parent.parent / "logs"  # not wherever the server was started from
+        logs.mkdir(exist_ok=True)
+        handler = RotatingFileHandler(logs / "app.log", maxBytes=1_000_000, backupCount=3)
     handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
     handler.setLevel(logging.INFO)
     app.logger.addHandler(handler)

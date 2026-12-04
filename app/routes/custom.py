@@ -28,6 +28,9 @@ def _quote_json(service, size, people):
 @login_required
 def brief():
     services = _services()
+    if not services:
+        flash("Custom paintings aren't open yet. Please check back soon.", "info")
+        return redirect(url_for("main.home"))
     form = BriefForm()
     selected = request.args.get("service") or "physical-painting"
     if request.method == "POST":

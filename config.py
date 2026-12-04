@@ -17,8 +17,10 @@ class Config:
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = os.environ.get("SESSION_COOKIE_SECURE", "false").lower() == "true"
 
-    UPLOAD_FOLDER = str(BASE_DIR / "uploads")  # public artwork images
-    PRIVATE_UPLOAD_FOLDER = str(BASE_DIR / "private_uploads")  # customer files, served only to owner/admin
+    # Point these at persistent storage on hosts whose app folder is replaced on every deploy.
+    UPLOAD_FOLDER = os.environ.get("UPLOAD_FOLDER") or str(BASE_DIR / "uploads")  # public artwork images
+    PRIVATE_UPLOAD_FOLDER = os.environ.get("PRIVATE_UPLOAD_FOLDER") or str(BASE_DIR / "private_uploads")  # customer files, served only to owner/admin
+    LOG_TO_STDOUT = os.environ.get("LOG_TO_STDOUT", "false").lower() == "true"  # for hosts that collect console output
     MAX_CONTENT_LENGTH = 40 * 1024 * 1024  # whole request (10 reference photos)
     MAX_IMAGE_BYTES = 6 * 1024 * 1024  # per image
     MAX_REFERENCE_PHOTOS = 10

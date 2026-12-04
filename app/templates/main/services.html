@@ -13,6 +13,7 @@
   <div class="chip-wrap">{% for s in services %}<a class="chip chip--sm" href="#{{ s.slug }}">{{ s.name }}</a>{% endfor %}</div>
 </section>
 
+{% if services|length >= 5 %}{# a new database has none until it is seeded #}
 {% set physical = services[0] %}
 {% set digital = services[1] %}
 <section class="container service-row" id="{{ physical.slug }}">
@@ -79,6 +80,8 @@
       <a class="btn btn--outline-light" href="{{ link('main.portfolio', category='Concept art') }}">View showreel</a></div>
   </div>
 </section>
+
+{% endif %}
 
 <section class="container faq" id="faq">
   <div>

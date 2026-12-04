@@ -14,5 +14,8 @@ python-dotenv==1.2.2
 PyMySQL==1.1.1
 cryptography>=42
 
+# Production web server (Linux)
+gunicorn>=23,<24
+
 # Razorpay payments
 razorpay==2.0.1

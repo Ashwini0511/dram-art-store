@@ -1,0 +1,4 @@
+# these run on Linux: never convert their line endings
+Procfile text eol=lf
+.ebextensions/** text eol=lf
+.platform/** text eol=lf

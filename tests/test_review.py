@@ -232,6 +232,16 @@ class ToolingTests(Base):
         self.assertEqual(local(datetime(2026, 12, 3, 20, 0)).strftime("%d %H:%M"), "04 01:30")
 
 
+class EmptyDatabaseTests(Base):
+    def test_pages_work_before_any_content_exists(self):
+        db.drop_all()
+        db.create_all()
+        for url in ["/", "/shop/", "/services", "/portfolio", "/journal/", "/about"]:
+            self.assertEqual(self.c.get(url).status_code, 200, url)
+        self.register()
+        self.assertEqual(self.c.get("/custom/").status_code, 302)
+
+
 class RouteSweepTests(AdminBase):
     """No address, with any junk, from anyone, may produce a server error."""
     JUNK = ["0", "1", "999999", "9" * 30, "abc", "..%2F..%2Fconfig.py", "%00"]
