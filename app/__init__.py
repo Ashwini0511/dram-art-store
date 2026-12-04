@@ -16,7 +16,7 @@ def create_app(config_class=Config):
     app.config.from_object(config_class)
     if app.config.get("SECRET_KEY") == "dev-only-insecure-key" and not app.config.get("TESTING"):
         if os.environ.get("FLASK_ENV") == "production":
-            raise RuntimeError("SECRET_KEY must be set (in .env) when FLASK_ENV=production.")
+            raise RuntimeError("SECRET_KEY must be set (in .env, or as a server environment property) when FLASK_ENV=production.")
         app.logger.warning("SECRET_KEY is not set; using an insecure development key.")
     if app.config.get("TRUST_PROXY"):
         from werkzeug.middleware.proxy_fix import ProxyFix

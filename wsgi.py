@@ -9,3 +9,4 @@ os.environ.setdefault("FLASK_ENV", "production")
 from app import create_app  # noqa: E402
 
 app = create_app()
+application = app  # the name Elastic Beanstalk looks for when there is no Procfile
