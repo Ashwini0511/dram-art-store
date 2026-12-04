@@ -1,0 +1,8 @@
+{
+  "name": "dram-art-store",
+  "deploy": {
+    "install": "pip install -r requirements.txt",
+    "build": "echo 'Flask app — no build step needed'",
+    "output_directory": "."
+  }
+}
