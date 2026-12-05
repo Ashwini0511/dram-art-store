@@ -2,3 +2,4 @@
 Procfile text eol=lf
 .ebextensions/** text eol=lf
 .platform/** text eol=lf
+deploy/*.sh text eol=lf
