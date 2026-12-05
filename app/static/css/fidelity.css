@@ -67,6 +67,7 @@
 .hero .btn { height: 58px; padding: 0 29px; font-size: 1rem; }
 .trust-row { max-width: 470px; gap: 27.5px 26px; margin-top: 21.5px; font-size: .88rem; color: var(--text); }
 .hero__art { justify-self: end; width: 602px; }
+.hero__frame > a { display: block; width: 100%; height: 100%; }
 .hero__frame { aspect-ratio: 602 / 600; box-shadow: 0 30px 60px -20px rgba(20, 26, 58, .35); }
 .finished-card { left: -40px; bottom: -47px; height: 108px; align-items: center; padding: 14px 24px 14px 14px; gap: 14px; border-radius: 20px; width: 308px; }
 .finished-card img { width: 64px; height: 80px; border-radius: 3px; }

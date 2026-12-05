@@ -84,6 +84,17 @@ class ProductMediaTests(AdminBase):
         self.assertEqual(html.count('data-video=""'), 2)  # thumbnail and story tile
 
 
+class HomeHeroTests(AdminBase):
+    def test_hero_shows_newest_featured_photo(self):
+        self.assertIn("Temple at Dusk, placeholder artwork", self.c.get("/").get_data(as_text=True))
+        p = self.painting("golden-orbit")
+        self.save(self.admin(), p, is_featured="y", image=(io.BytesIO(PNG), "g.png"))
+        db.session.expire_all()
+        html = self.c.get("/").get_data(as_text=True)
+        self.assertIn(f'src="/uploads/{p.image}" alt="Golden Orbit"', html)
+        self.assertNotIn("Temple at Dusk, placeholder artwork", html)
+
+
 class FormTests(Base):
     def test_pickup_needs_no_address(self):
         self.register()

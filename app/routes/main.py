@@ -20,7 +20,11 @@ def home():
                 .order_by(Painting.created_at.desc()).limit(4).all())
     testimonials = Testimonial.query.order_by(Testimonial.sort).limit(3).all()
     total_paintings = Painting.query.filter_by(is_published=True).count()
-    return render_template("main/home.html", services=services, featured=featured,
+    # The large artwork: the newest featured painting that has a photo (placeholder until there is one)
+    hero_art = (Painting.query.filter(Painting.is_featured.is_(True), Painting.is_published.is_(True),
+                                      Painting.image.isnot(None))
+                .order_by(Painting.created_at.desc()).first())
+    return render_template("main/home.html", services=services, featured=featured, hero_art=hero_art,
                            total_paintings=total_paintings,
                            testimonials=testimonials, hero_painting=featured[0] if featured else None)
 

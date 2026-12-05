@@ -21,7 +21,7 @@
     </ul>
   </div>
   <div class="hero__art">
-    <div class="hero__frame"><img src="{{ art_url(None, mood='dusk', label='Temple at Dusk') }}" alt="Temple at Dusk, placeholder artwork"></div>
+    <div class="hero__frame">{% if hero_art %}<a href="{{ link('shop.detail', slug=hero_art.slug) }}"><img src="{{ art_url(hero_art) }}" alt="{{ hero_art.title }}"></a>{% else %}<img src="{{ art_url(None, mood='dusk', label='Temple at Dusk') }}" alt="Temple at Dusk, placeholder artwork">{% endif %}</div>
     {% if hero_painting %}
     <a class="finished-card" href="{{ link('shop.detail', slug=hero_painting.slug) }}">
       <img src="{{ art_url(hero_painting) }}" alt="">
