@@ -6,6 +6,7 @@ from ..extensions import db
 from ..forms import ContactForm, NewsletterForm
 from ..models import (FAQ, ContactInquiry, JournalPost, NewsletterSubscriber, Painting,
                       PortfolioItem, Service, Testimonial)
+from ..services import privacy as privacy_tools
 from ..services import throttle
 from ..services.art import PALETTES, placeholder_svg
 from ..web import flash_errors, local_path
@@ -136,6 +137,34 @@ def newsletter():
         db.session.rollback()
         flash("You're already subscribed.", "info")
     return _back()
+
+
+@bp.route("/newsletter/unsubscribe", methods=["GET", "POST"], endpoint="unsubscribe")
+@throttle.limit_posts("unsubscribe", 10, 10)
+def unsubscribe_page():
+    """Anyone can ask to be removed by typing their address (the page never says whether it was on the list)."""
+    if request.method == "POST":
+        form = NewsletterForm()
+        if not form.validate_on_submit():
+            flash("Please enter a valid email address.", "error")
+            return render_template("main/unsubscribe.html", email=None, done=None, bad_link=False), 400
+        email = privacy_tools.clean_email(form.email.data)
+        privacy_tools.unsubscribe(email)
+        return render_template("main/unsubscribe.html", email=None, done=email, bad_link=False)
+    return render_template("main/unsubscribe.html", email=None, done=None, bad_link=False)
+
+
+@bp.route("/newsletter/unsubscribe/<token>", methods=["GET", "POST"], endpoint="unsubscribe_link")
+@throttle.limit_posts("unsubscribe", 10, 10)
+def unsubscribe_from_link(token):
+    """The personal link in a newsletter. Opening it only asks; the button confirms (mail scanners open links)."""
+    email = privacy_tools.email_from_token(token)
+    if email is None:
+        return render_template("main/unsubscribe.html", email=None, done=None, bad_link=True), 400
+    if request.method == "POST":
+        privacy_tools.unsubscribe(email)
+        return render_template("main/unsubscribe.html", email=None, done=email, bad_link=False)
+    return render_template("main/unsubscribe.html", email=email, done=None, bad_link=False)
 
 
 @bp.route("/contact", methods=["POST"])

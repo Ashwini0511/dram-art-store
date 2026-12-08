@@ -1,0 +1,66 @@
+{% extends "admin/base.html" %}
+{% block title %}Privacy{% endblock %}
+{% block content %}
+<h1 class="admin-h1">Privacy &amp; data</h1>
+<p class="muted">Nothing here runs by itself. Use these tools when someone asks, and to clear out old records. The privacy policy promises the periods shown below.</p>
+
+<section class="panel">
+  <h2>Delete or anonymise one person's data</h2>
+  <form class="admin-filter" method="get" action="{{ url_for('admin.privacy') }}">
+    <input type="email" name="email" value="{{ lookup.email if lookup else '' }}" placeholder="their email address" required aria-label="Email address">
+    <button class="btn btn--navy" type="submit">Look up</button>
+  </form>
+  {% if lookup %}
+  <h3>{{ lookup.email }}</h3>
+  <ul>
+    <li>Account: {% if lookup.user %}<strong>{{ lookup.user.name }}</strong>, created {{ (lookup.user.created_at|local).strftime('%d %b %Y') }}{% if lookup.user.is_admin %} (<strong>administrator</strong>){% endif %}{% else %}none{% endif %}</li>
+    <li>Paid orders: {{ lookup.paid_orders }} &middot; unpaid or cancelled orders: {{ lookup.unpaid_orders }}</li>
+    <li>Custom paintings: {{ lookup.commissions }} (and {{ lookup.drafts }} unpaid)</li>
+    <li>Contact enquiries: {{ lookup.enquiries }} &middot; newsletter: {{ 'subscribed' if lookup.subscribed else 'not subscribed' }}</li>
+  </ul>
+  {% if lookup.user and lookup.user.is_admin %}
+    <p class="field__error">This is an administrator account, so it can't be erased here.</p>
+  {% elif lookup.user or lookup.enquiries or lookup.subscribed %}
+  <p>{% if lookup.keeps_records %}<strong>This person has order or custom painting records, so the account will be anonymised, not deleted.</strong> The orders stay (amounts and items); the account name, email, phone, password, custom painting briefs, photos and messages are removed.{% elif lookup.user %}<strong>This account will be deleted completely.</strong>{% else %}Their enquiries and newsletter entry will be deleted.{% endif %}</p>
+  {% if lookup.in_progress %}<p class="field__error">Something is still in progress: {{ lookup.in_progress|join('; ') }}.</p>{% endif %}
+  <form method="post" action="{{ url_for('admin.privacy_erase') }}" class="admin-form" data-confirm="Erase this person's data? This cannot be undone.">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="email" value="{{ lookup.email }}">
+    {% if lookup.keeps_records %}<label class="check"><input type="checkbox" name="include_orders" value="y"><span>Also remove the contact and delivery details from their order records</span></label>{% endif %}
+    {% if lookup.in_progress %}<label class="check"><input type="checkbox" name="force" value="y"><span>Erase even though something is in progress</span></label>{% endif %}
+    <button class="btn btn--outline-terracotta" type="submit">Erase / anonymise</button>
+  </form>
+  {% else %}<p class="muted">Nothing is stored for that address.</p>{% endif %}
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>Old records</h2>
+  <ul>
+    <li>Contact enquiries older than {{ enquiry_days }} days: <strong>{{ old_enquiries }}</strong></li>
+    <li>Order records older than {{ order_days }} days that still hold contact or delivery details: <strong>{{ old_orders }}</strong></li>
+  </ul>
+  <div class="btn-row">
+    <form method="post" action="{{ url_for('admin.privacy_clean') }}" data-confirm="Delete the old enquiries? This cannot be undone.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="what" value="enquiries">
+      <button class="btn btn--outline" type="submit"{% if not old_enquiries %} disabled{% endif %}>Delete old enquiries</button></form>
+    <form method="post" action="{{ url_for('admin.privacy_clean') }}" data-confirm="Remove contact and delivery details from the old orders? This cannot be undone.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="what" value="orders">
+      <button class="btn btn--outline" type="submit"{% if not old_orders %} disabled{% endif %}>Anonymise old orders</button></form>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Newsletter subscribers ({{ subscribers|length }})</h2>
+  <p class="muted"><a class="text-link" href="{{ url_for('admin.privacy_subscribers_csv') }}">Download the list with a personal unsubscribe link for each address</a> (put these links in the newsletters you send). People can also use {{ url_for('main.unsubscribe', _external=True) }}.</p>
+  <table class="table">
+    <thead><tr><th>Email</th><th>Subscribed</th><th></th></tr></thead>
+    <tbody>
+    {% for s in subscribers %}
+    <tr><td>{{ s.email }}</td><td>{{ (s.created_at|local).strftime('%d %b %Y') }}</td>
+      <td><form method="post" action="{{ url_for('admin.privacy_unsubscribe', subscriber_id=s.id) }}" data-confirm="Remove {{ s.email }} from the newsletter?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn--outline" type="submit">Remove</button></form></td></tr>
+    {% else %}<tr><td colspan="3" class="muted">No subscribers yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

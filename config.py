@@ -57,6 +57,8 @@ class Config:
     LOGIN_MAX_FAILURES_PER_IP = 30  # ... or this many from one IP across any emails
     RATE_LIMITS_ENABLED = True  # caps on the public forms (contact, newsletter, sign-up, coupons)
     DISPLAY_UTC_OFFSET_MINUTES = 330  # India Standard Time
+    ENQUIRY_RETENTION_DAYS = 365  # contact enquiries are kept this long (see the privacy policy)
+    ORDER_RETENTION_DAYS = 2922  # order records keep personal details this long (8 years)
     PENDING_ORDER_MINUTES = 30  # unpaid orders release their reserved stock after this long
 
     # Shown in the ticker strip (wireframe placeholders [N], [X])

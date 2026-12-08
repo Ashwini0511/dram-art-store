@@ -3,7 +3,7 @@ accidentally be left open."""
 import re
 from datetime import timedelta
 
-from flask import (Blueprint, abort, current_app, flash, g, redirect, render_template, request, url_for)
+from flask import (Blueprint, Response, abort, current_app, flash, g, redirect, render_template, request, url_for)
 from flask_login import current_user
 from sqlalchemy import func
 from sqlalchemy.orm import joinedload, selectinload
@@ -12,9 +12,10 @@ from ..extensions import db, login_manager
 from ..forms import (CategoryForm, ConfirmBriefForm, CouponForm, MessageForm, OrderUpdateForm,
                      PaintingForm, SketchNoteForm)
 from ..models import (CartItem, Category, CommissionRequest, ContactInquiry, Coupon, Order, OrderItem,
-                      Painting, PaintingImage, WishlistItem, now)
+                      NewsletterSubscriber, Painting, PaintingImage, WishlistItem, now)
 from ..services import commissions as cs
 from ..services import orders as order_svc
+from ..services import privacy as privacy_svc
 from ..services import uploads
 from ..web import flash_errors
 
@@ -459,6 +460,57 @@ def inquiry_toggle(inquiry_id):
     row.handled = not row.handled
     db.session.commit()
     return redirect(url_for("admin.inquiries"))
+
+
+# ---------------------------------------------------------------- privacy & data
+@bp.route("/privacy")
+def privacy():
+    email = (request.args.get("email") or "").strip()
+    cfg = current_app.config
+    return render_template(
+        "admin/privacy.html", lookup=privacy_svc.summary(email) if email else None,
+        subscribers=NewsletterSubscriber.query.order_by(NewsletterSubscriber.created_at.desc()).all(),
+        old_enquiries=privacy_svc.old_enquiries().count(), old_orders=privacy_svc.old_orders().count(),
+        enquiry_days=cfg["ENQUIRY_RETENTION_DAYS"], order_days=cfg["ORDER_RETENTION_DAYS"])
+
+
+@bp.route("/privacy/erase", methods=["POST"])
+def privacy_erase():
+    email = privacy_svc.clean_email(request.form.get("email"))
+    try:
+        done = privacy_svc.erase_person(email, include_orders=request.form.get("include_orders") == "y",
+                                        force=request.form.get("force") == "y")
+        flash("Done for " + email + ": " + "; ".join(done) + ".", "success")
+    except privacy_svc.PrivacyError as exc:
+        db.session.rollback()
+        flash(str(exc), "error")
+    return redirect(url_for("admin.privacy", email=email))
+
+
+@bp.route("/privacy/clean", methods=["POST"])
+def privacy_clean():
+    what = request.form.get("what")
+    if what == "enquiries":
+        flash(f"Deleted {privacy_svc.delete_old_enquiries()} old enquiries.", "success")
+    elif what == "orders":
+        flash(f"Removed contact and delivery details from {privacy_svc.anonymise_old_orders()} old orders.", "success")
+    else:
+        abort(400)
+    return redirect(url_for("admin.privacy"))
+
+
+@bp.route("/privacy/subscribers.csv")
+def privacy_subscribers_csv():
+    return Response(privacy_svc.subscribers_csv(), mimetype="text/csv",
+                    headers={"Content-Disposition": 'attachment; filename="newsletter-subscribers.csv"'})
+
+
+@bp.route("/privacy/subscribers/<int:subscriber_id>/remove", methods=["POST"])
+def privacy_unsubscribe(subscriber_id):
+    row = db.session.get(NewsletterSubscriber, subscriber_id) or abort(404)
+    privacy_svc.unsubscribe(row.email)
+    flash("Removed from the newsletter.", "success")
+    return redirect(url_for("admin.privacy"))
 
 
 # ---------------------------------------------------------------- coupons

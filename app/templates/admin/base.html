@@ -27,6 +27,7 @@
       <a href="{{ url_for('admin.inventory') }}" class="{{ 'is-active' if ep == 'admin.inventory' }}">Inventory</a>
       <a href="{{ url_for('admin.coupons') }}" class="{{ 'is-active' if ep == 'admin.coupons' }}">Coupons</a>
       <a href="{{ url_for('admin.inquiries') }}" class="{{ 'is-active' if ep == 'admin.inquiries' }}">Inquiries{% if new_inquiries %}<b>{{ new_inquiries }}</b>{% endif %}</a>
+      <a href="{{ url_for('admin.privacy') }}" class="{{ 'is-active' if ep and ep.startswith('admin.privacy') }}">Privacy &amp; data</a>
     </nav>
     <div class="admin-nav__foot">
       <a href="{{ url_for('main.home') }}">View site &rarr;</a>

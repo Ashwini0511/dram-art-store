@@ -101,7 +101,8 @@ class PrivacyPolicyTests(Base):
         for text in ["Order and invoice records:</strong> 8 years", "Payment transaction records:</strong> 8 years",
                      "contact form messages:</strong> 1 year", "until the account is deleted",
                      "Server and security logs:</strong> up to 1 year", "until you unsubscribe or withdraw",
-                     "Nothing is deleted automatically", "Anonymising means", "How we store it securely"]:
+                     "Nothing is deleted automatically", "Anonymising means", "How we store it securely",
+                     "/newsletter/unsubscribe"]:
             self.assertIn(text, html)
         self.assertNotIn("automatically deleted", html.replace("Nothing is deleted automatically", ""))
         self.assertIn('href="/privacy"', self.c.get("/").get_data(as_text=True))  # linked from the footer

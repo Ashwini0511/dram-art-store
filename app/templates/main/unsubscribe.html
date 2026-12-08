@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Unsubscribe · D.Ram{% endblock %}
+{% block content %}
+<section class="container page-hero page-hero--tight">
+  <p class="script">newsletter</p>
+  <h1 class="display">Unsubscribe</h1>
+</section>
+<section class="container prose">
+  {% if done %}
+  <p>If <strong>{{ done }}</strong> was subscribed, it has been removed from the newsletter. You will not receive further emails from us.</p>
+  <p><a class="btn btn--outline" href="{{ url_for('main.home') }}">Back to the home page</a></p>
+  {% elif email %}
+  <p>Stop sending the newsletter to <strong>{{ email }}</strong>?</p>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn--navy" type="submit">Yes, unsubscribe me</button>
+  </form>
+  {% elif bad_link %}
+  <p>That link isn't valid. Enter your email address below instead.</p>
+  {% endif %}
+  {% if not email and not done %}
+  <p>Enter the email address you subscribed with and we will remove it.</p>
+  <form method="post" style="max-width:460px">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="field">Email address<input type="email" name="email" placeholder="you@example.com" required maxlength="190"></label>
+    <button class="btn btn--navy" type="submit">Unsubscribe</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

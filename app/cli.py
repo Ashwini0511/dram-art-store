@@ -175,6 +175,45 @@ def register_cli(app):
         _seed_all()
         click.echo("Seeded SAMPLE data.")
 
+    @app.cli.command("erase-person")
+    @click.option("--email", prompt=True)
+    @click.option("--include-orders", is_flag=True, help="Also remove contact/delivery details from their orders.")
+    @click.option("--force", is_flag=True, help="Go ahead even if an order or custom painting is in progress.")
+    @click.option("--yes", is_flag=True, help="Actually do it. Without this, only show what is held.")
+    def erase_person(email, include_orders, force, yes):
+        """Delete (or, where order records must stay, anonymise) everything held about one person."""
+        from .services import privacy
+        info = privacy.summary(email)
+        click.echo(f"Account: {info['user'].name if info['user'] else 'none'} | paid orders: {info['paid_orders']} | "
+                   f"custom paintings: {info['commissions']} | enquiries: {info['enquiries']} | "
+                   f"newsletter: {'yes' if info['subscribed'] else 'no'}")
+        if info["in_progress"]:
+            click.echo("In progress: " + "; ".join(info["in_progress"]))
+        if not yes:
+            click.echo("Nothing changed. Add --yes to erase" + (" (this person has records, so the account would be "
+                       "anonymised)." if info["keeps_records"] else "."))
+            return
+        try:
+            for line in privacy.erase_person(email, include_orders=include_orders, force=force):
+                click.echo(" - " + line)
+        except privacy.PrivacyError as exc:
+            raise click.ClickException(str(exc))
+
+    @app.cli.command("cleanup-old-data")
+    @click.option("--apply", is_flag=True, help="Actually delete. Without this, only count.")
+    def cleanup_old_data(apply):
+        """Delete enquiries past their retention period and anonymise old orders. Run by hand; nothing is scheduled."""
+        from .services import privacy
+        cfg = current_app.config
+        n = privacy.delete_old_enquiries(apply=apply)
+        o = privacy.anonymise_old_orders(apply=apply)
+        verb = "Deleted" if apply else "Would delete"
+        click.echo(f"{verb} {n} contact enquiries older than {cfg['ENQUIRY_RETENTION_DAYS']} days.")
+        click.echo(f"{'Anonymised' if apply else 'Would anonymise'} {o} orders older than "
+                   f"{cfg['ORDER_RETENTION_DAYS']} days.")
+        if not apply:
+            click.echo("Nothing changed. Add --apply to do it.")
+
     @app.cli.command("reset-password")
     @click.option("--email", prompt=True)
     @click.password_option()
