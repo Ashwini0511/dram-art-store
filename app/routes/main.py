@@ -83,6 +83,11 @@ def custom_terms():
     return _policy_view("customisation-terms")
 
 
+@bp.route("/privacy", endpoint="privacy")
+def privacy():
+    return render_template("main/privacy.html")
+
+
 @bp.route("/gift-cards", endpoint="gift_cards")
 def gift_cards():
     return _policy_view("gift-cards")

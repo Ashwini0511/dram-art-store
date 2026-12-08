@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Privacy policy · D.Ram{% endblock %}
+{% block content %}
+<section class="container page-hero page-hero--tight">
+  <p class="script">good to know</p>
+  <h1 class="display">Privacy policy</h1>
+</section>
+<section class="container prose prose--policy">
+  <p class="muted">Last updated: 8 December 2026</p>
+  <p>D.Ram is run by Ram Deshmukh in Pune, India. This page explains what personal information this website collects, why, how long we keep it, how we protect it, and how you can ask us to correct or remove it.</p>
+
+  <h2>What we collect</h2>
+  <ul>
+    <li><strong>Account:</strong> your name, email address, mobile number (optional) and a password, which is stored only in scrambled (hashed) form.</li>
+    <li><strong>Orders:</strong> your contact details, delivery address and PIN code, what you bought, the amount, and the payment status and reference number.</li>
+    <li><strong>Payments:</strong> card, UPI and bank details are entered on our payment provider's (Razorpay's) secure window. We never see or store them.</li>
+    <li><strong>Custom paintings:</strong> your brief, reference photos, WhatsApp number, the sketches Ram sends and your messages with him.</li>
+    <li><strong>Enquiries:</strong> what you type into the contact form on the About page.</li>
+    <li><strong>Newsletter:</strong> your email address, if you subscribe.</li>
+    <li><strong>Server and security logs:</strong> your IP address, the pages requested, the time and your browser type, and failed login attempts.</li>
+  </ul>
+  <p>We use this information to take and deliver orders, make custom paintings, answer your questions, keep the website secure and, if you subscribed, send the newsletter. We do not sell your information. The website has no advertising or analytics trackers.</p>
+
+  <h2>Cookies</h2>
+  <p>One essential cookie keeps you signed in and remembers your bag. Your browser may also remember what you typed at checkout until you close the tab. We do not use cookies for advertising.</p>
+
+  <h2>How long we keep it</h2>
+  <ul>
+    <li><strong>Order and invoice records:</strong> 8 years, subject to applicable legal requirements.</li>
+    <li><strong>Payment transaction records:</strong> 8 years. We keep only the information the law requires.</li>
+    <li><strong>Customer enquiries and contact form messages:</strong> 1 year.</li>
+    <li><strong>Customer account information:</strong> until the account is deleted, unless we are legally required to keep it.</li>
+    <li><strong>Server and security logs:</strong> up to 1 year.</li>
+    <li><strong>Newsletter subscription:</strong> until you unsubscribe or withdraw your consent.</li>
+  </ul>
+  <p>Backup copies are kept for a short time only (currently up to 14 days). Information we have deleted can remain in a backup until that backup expires.</p>
+
+  <h2>How we store it securely</h2>
+  <ul>
+    <li>All traffic between you and the website is encrypted (HTTPS).</li>
+    <li>The website and its database are hosted on Amazon Web Services in Sydney, Australia, so your information is processed outside India. The database cannot be reached directly from the internet.</li>
+    <li>Passwords are stored only in hashed form, so nobody can read them, including us.</li>
+    <li>Reference photos and sketches are visible only to you and Ram.</li>
+    <li>Only Ram and the people who maintain the website can access the administration area and stored records. Repeated wrong passwords and repeated sign-in attempts to the server are blocked.</li>
+  </ul>
+
+  <h2>Others who handle your information</h2>
+  <ul>
+    <li><strong>Razorpay</strong> processes payments under its own privacy policy.</li>
+    <li><strong>Amazon Web Services</strong> hosts the website and database.</li>
+    <li><strong>Google Fonts</strong> supplies the website's fonts, so Google receives your IP address when a page loads.</li>
+    <li><strong>Delivery partners</strong> receive only what they need to deliver your order.</li>
+  </ul>
+
+  <h2>Deleting and anonymising information</h2>
+  <p><strong>Nothing is deleted automatically.</strong> We do not yet have an automatic clean-up. Records that have passed the periods above are deleted or anonymised by hand when we review them. Anonymising means removing or replacing details that identify you, such as your name, email address, phone number and address, so the record can no longer be linked to you.</p>
+  <p>You can ask us at any time to correct your details, delete your account, delete an enquiry or remove you from the newsletter. When you ask:</p>
+  <ul>
+    <li>We may ask you to confirm it is you, using the email address or phone number we already hold.</li>
+    <li>We delete what we are free to delete.</li>
+    <li>Where the law requires us to keep order and payment records, we keep only what is required and anonymise the rest of your details where we can.</li>
+    <li>We tell you what we have done.</li>
+  </ul>
+  <p>You can change your name, phone number, email address and password yourself under Account settings once you are signed in.</p>
+
+  <h2>Newsletter</h2>
+  <p>We send the newsletter only if you subscribed. To stop it, tell us using the contact form and we will remove your address. There is not yet an automatic unsubscribe link.</p>
+
+  <h2>Contact us</h2>
+  <p>For any question about your information, or to make a request, use the contact form on the About page. Mention what you would like us to do.</p>
+  <p>We may update this page. The date at the top shows when it last changed.</p>
+  <p><a class="btn btn--outline" href="{{ url_for('main.about') }}#contact">Contact us</a></p>
+</section>
+{% endblock %}

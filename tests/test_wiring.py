@@ -95,6 +95,18 @@ class HomeHeroTests(AdminBase):
         self.assertNotIn("Temple at Dusk, placeholder artwork", html)
 
 
+class PrivacyPolicyTests(Base):
+    def test_policy_states_the_agreed_retention_and_is_honest_about_deletion(self):
+        html = self.c.get("/privacy").get_data(as_text=True)
+        for text in ["Order and invoice records:</strong> 8 years", "Payment transaction records:</strong> 8 years",
+                     "contact form messages:</strong> 1 year", "until the account is deleted",
+                     "Server and security logs:</strong> up to 1 year", "until you unsubscribe or withdraw",
+                     "Nothing is deleted automatically", "Anonymising means", "How we store it securely"]:
+            self.assertIn(text, html)
+        self.assertNotIn("automatically deleted", html.replace("Nothing is deleted automatically", ""))
+        self.assertIn('href="/privacy"', self.c.get("/").get_data(as_text=True))  # linked from the footer
+
+
 class FormTests(Base):
     def test_pickup_needs_no_address(self):
         self.register()
